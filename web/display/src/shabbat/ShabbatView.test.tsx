@@ -12,6 +12,7 @@ describe("ShabbatView", () => {
           parasha="Parashat Behaalotcha"
           candleLighting="2026-05-29T18:20:00Z"
           havdalah="2026-05-30T19:50:00Z"
+          tz="Asia/Jerusalem"
         />
       </I18nextProvider>,
     );

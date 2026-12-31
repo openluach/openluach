@@ -13,9 +13,9 @@ OpenLuach turns a TV into your synagogue's board: prayer times, zmanim, shiurim,
 - **No account, no subscription, no ads.** Your data stays on the box, and a full backup fits in one file.
 - **Hebrew, French and English**, for landscape and portrait screens.
 
-## Status
+**In production. OpenLuach is free for every synagogue.** It runs on Android TV sets and boxes (Android 7 and up), with no internet needed for daily use, no subscription and no ads.
 
-Version 0.1.0, under active development. The website [openluach.com](https://openluach.com/en/) is live. The ready-to-install app will be available on its [download page](https://openluach.com/en/download/); until then, you can build it yourself (see below).
+The ready-to-install app will be on the [download page](https://openluach.com/en/download/); you can also [build it yourself](#build-the-app).
 
 For halachic times, ask your rabbi which opinions to follow.
 
