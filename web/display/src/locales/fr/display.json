@@ -1,0 +1,87 @@
+{
+  "header": {
+    "today_label": "Aujourd'hui",
+    "civil_date_format": "long"
+  },
+  "zmanim": {
+    "title": "Horaires halakhiques",
+    "alot_hashachar": "Alot Hashachar",
+    "misheyakir": "Misheyakir",
+    "sunrise": "Lever (Netz)",
+    "sof_zman_shma_gra": "Sof zman Shma (GRA)",
+    "sof_zman_shma_mga": "Sof zman Shma (MGA)",
+    "sof_zman_tfila_gra": "Sof zman Tefila (GRA)",
+    "sof_zman_tfila_mga": "Sof zman Tefila (MGA)",
+    "chatzot": "Hatzot",
+    "mincha_gedola": "Mincha Gedola",
+    "mincha_ketana": "Mincha Ketana",
+    "plag_mincha": "Plag haMincha",
+    "sunset": "Coucher (Chkia)",
+    "tset_3_stars": "Sortie 3 étoiles",
+    "tset_72": "Sortie 72 min",
+    "candle_lighting": "Allumage"
+  },
+  "tfilot": {
+    "title": "Offices",
+    "shacharit": "Chaharit",
+    "mincha": "Min'ha",
+    "arvit": "Arvit",
+    "mussaf": "Mussaf",
+    "selichot": "Sélichot"
+  },
+  "screens": {
+    "announcements_title": "Annonces",
+    "events_title": "Événements",
+    "sponsors_title": "Parnas du jour",
+    "classes_title": "Cours de Torah",
+    "class_today": "Aujourd'hui",
+    "halakha_title": "Halakha quotidienne",
+    "azkarot_title": "Azkarot",
+    "hiloulot_title": "Hiloulot",
+    "no_content": "Pas de contenu pour aujourd'hui",
+    "priority": { "important": "Important", "urgent": "Urgent" }
+  },
+  "shabbat": {
+    "before": "Allumage des bougies dans {{minutes}} min",
+    "ongoing": "Bon Chabbat",
+    "countdown": "Allumage des bougies dans",
+    "heading": "Chabbat Chalom",
+    "candle": "Allumage",
+    "havdalah": "Sortie de Chabbat"
+  },
+  "shul": {
+    "weekday": "Offices en semaine",
+    "shabbat": "Offices de Chabbat",
+    "day_times": "Horaires du jour",
+    "next": {
+      "title": "Prochain office",
+      "now": "Maintenant",
+      "minutes": "dans {{minutes}} min",
+      "hours": "dans {{hours}} h {{minutes}}",
+      "hours_only": "dans {{hours}} h",
+      "tomorrow": "demain"
+    },
+    "countdown": { "arrived": "C'est le netz", "passed": "L'heure est passée", "at": "À" },
+    "minyan": "Minyan",
+    "daf": "Daf Yomi :",
+    "yerushalmi": "Yerouchalmi :",
+    "bless_a": "Que leur âme",
+    "bless_b": "soit liée à la vie",
+    "son_of": "Fils de",
+    "daughter_of": "Fille de",
+    "z": {
+      "sunrise": "Lever",
+      "sunset": "Coucher",
+      "tset_3_stars": "Étoiles",
+      "alot_hashachar_72": "Aube",
+      "misheyakir": "Talit, tefilin",
+      "sof_zman_shma_mga": "Chema MA",
+      "sof_zman_shma_gra": "Chema Gra",
+      "sof_zman_tfila_gra": "Tefila Gra",
+      "chatzot": "'Hatsot",
+      "mincha_gedola": "Min'ha guedola",
+      "mincha_ketana": "Min'ha ketana",
+      "plag_mincha": "Plag"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@openluach/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./openapi": "./src/openapi.ts"
+  },
+  "scripts": {
+    "gen": "openapi-typescript ../../api/openapi.yaml -o src/openapi.ts",
+    "build": "echo 'shared is source-only, nothing to build'",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.4.0",
+    "typescript": "^5.6.0"
+  }
+}

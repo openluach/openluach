@@ -1,0 +1,87 @@
+{
+  "header": {
+    "today_label": "היום",
+    "civil_date_format": "long"
+  },
+  "zmanim": {
+    "title": "זמנים הלכתיים",
+    "alot_hashachar": "עלות השחר",
+    "misheyakir": "משיכיר",
+    "sunrise": "נץ החמה",
+    "sof_zman_shma_gra": "סוף זמן ק\"ש (גר\"א)",
+    "sof_zman_shma_mga": "סוף זמן ק\"ש (מג\"א)",
+    "sof_zman_tfila_gra": "סוף זמן תפילה (גר\"א)",
+    "sof_zman_tfila_mga": "סוף זמן תפילה (מג\"א)",
+    "chatzot": "חצות",
+    "mincha_gedola": "מנחה גדולה",
+    "mincha_ketana": "מנחה קטנה",
+    "plag_mincha": "פלג המנחה",
+    "sunset": "שקיעה",
+    "tset_3_stars": "צאת הכוכבים",
+    "tset_72": "צאת 72 דקות",
+    "candle_lighting": "הדלקת נרות"
+  },
+  "tfilot": {
+    "title": "תפילות",
+    "shacharit": "שחרית",
+    "mincha": "מנחה",
+    "arvit": "ערבית",
+    "mussaf": "מוסף",
+    "selichot": "סליחות"
+  },
+  "screens": {
+    "announcements_title": "הודעות",
+    "events_title": "אירועים",
+    "sponsors_title": "פרנס היום",
+    "classes_title": "שיעורי תורה",
+    "class_today": "היום",
+    "halakha_title": "הלכה יומית",
+    "azkarot_title": "אזכרות",
+    "hiloulot_title": "הילולות",
+    "no_content": "אין תוכן להיום",
+    "priority": { "important": "חשוב", "urgent": "דחוף" }
+  },
+  "shabbat": {
+    "before": "הדלקת נרות בעוד {{minutes}} דקות",
+    "ongoing": "שבת שלום",
+    "countdown": "הדלקת נרות בעוד",
+    "heading": "שבת שלום",
+    "candle": "הדלקת נרות",
+    "havdalah": "צאת השבת"
+  },
+  "shul": {
+    "weekday": "תפילות יום חול",
+    "shabbat": "תפילות שבת קודש",
+    "day_times": "זמני היום",
+    "next": {
+      "title": "התפילה הבאה",
+      "now": "עכשיו",
+      "minutes": "בעוד {{minutes}} דק׳",
+      "hours": "בעוד {{hours}}:{{minutes}} שע׳",
+      "hours_only": "בעוד {{hours}} שע׳",
+      "tomorrow": "מחר"
+    },
+    "countdown": { "arrived": "הנץ החמה עכשיו", "passed": "עבר הזמן", "at": "בשעה" },
+    "minyan": "מניין",
+    "daf": "דף היומי:",
+    "yerushalmi": "ירושלמי:",
+    "bless_a": "תהא נשמתם",
+    "bless_b": "צרורה בצרור החיים",
+    "son_of": "בן",
+    "daughter_of": "בת",
+    "z": {
+      "sunrise": "זריחה",
+      "sunset": "שקיעה",
+      "tset_3_stars": "צאת הכוכבים",
+      "alot_hashachar_72": "עלות השחר",
+      "misheyakir": "טלית ותפילין",
+      "sof_zman_shma_mga": "ק״ש מג״א",
+      "sof_zman_shma_gra": "ק״ש גר״א",
+      "sof_zman_tfila_gra": "תפילה גר״א",
+      "chatzot": "חצות",
+      "mincha_gedola": "מנחה גדולה",
+      "mincha_ketana": "מנחה קטנה",
+      "plag_mincha": "פלג המנחה"
+    }
+  }
+}

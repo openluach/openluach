@@ -1,0 +1,1367 @@
+openapi: 3.1.0
+info:
+  title: API d'OpenLuach
+  description: |
+    L'API de la box Android : l'écran et l'administration. Elle refuse (400, `invalid_input`) plutôt que d'ignorer
+    les champs qu'elle ne gère pas : `show_seconds`, `active_template_*` et `default_nusach` des
+    réglages, `image_media_id`, et `recurrence_rule` d'un événement. Ses listes renvoient tout par défaut
+    (`limit` de 1 à 1000). Elle peut aussi répondre 403 (origine ou adresse refusée), 408, 413 et 415.
+  version: 0.1.0-p1
+servers:
+  - url: http://localhost:8080
+    description: La box, sur le réseau de la synagogue
+
+paths:
+
+  /api/health:
+    get:
+      summary: Health check (always 200 if process is alive)
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema: { type: string, example: "ok" }
+
+  /api/admin/logout:
+    post:
+      tags: [admin]
+      summary: Logout admin
+      responses:
+        '204': { description: OK }
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /api/admin/me:
+    get:
+      tags: [admin]
+      summary: Renvoie l'état de la session
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminMeResponse' }
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /api/admin/info:
+    get:
+      tags: [admin]
+      summary: "Public. Dit comment s'authentifier."
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AdminInfo' } } } }
+
+  /api/admin/pair:
+    post:
+      tags: [admin]
+      summary: "Public. Échange le code affiché sur la télé contre une session (cookie HttpOnly)"
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/PairInput' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AdminMeResponse' } } } }
+        '400': { description: Corps invalide, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '401': { description: bad_code (code faux) ou no_code (aucun code affiché), content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '429': { description: too_many_attempts (essais épuisés pour cet appareil ou ce code), content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/devices:
+    get:
+      tags: [admin]
+      summary: "Appareils appairés"
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/DeviceList' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/devices/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    delete:
+      tags: [admin]
+      summary: "Révoque un appareil"
+      responses:
+        '204': { description: OK }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/cities:
+    get:
+      tags: [admin]
+      summary: "Villes connues de la box"
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/CityList' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/themes:
+    get:
+      tags: [admin]
+      summary: "Thèmes acceptés par SiteConfigInput.theme"
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ThemeList' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/day-times:
+    get:
+      tags: [admin]
+      summary: "Horaires du jour au choix (box Android), avec leur heure d'aujourd'hui ; se règle par SiteConfigInput.day_times"
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/DayTimeChoices' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/backup:
+    get:
+      tags: [admin]
+      summary: "Tout le tableau en un fichier zip (box Android) ; format dans docs/backup-format.md. Sans les appareils associés"
+      responses:
+        '200': { description: "Fichier joint openluach-AAAA-MM-JJ.zip", content: { application/zip: { schema: { type: string, format: binary } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/backup/upload:
+    post:
+      tags: [admin]
+      summary: "Envoie une sauvegarde pour la vérifier ; rien ne change encore sur le tableau"
+      description: "Le fichier lui-même dans le corps, en application/zip, 220 Mo au plus. 400 : backup_damaged, not_a_backup, backup_too_new. 409 busy : un autre envoi est en cours. 413 too_large. Le dernier fichier reçu remplace le précédent."
+      requestBody:
+        required: true
+        content: { application/zip: { schema: { type: string, format: binary } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ReceivedBackup' } } } }
+        '400': { description: Refusée, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '409': { description: Occupé, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '413': { description: Trop grand, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/backup/restore:
+    post:
+      tags: [admin]
+      summary: "Remplace tout le tableau par la sauvegarde reçue ; l'état d'avant reste disponible par /undo"
+      description: "404 : ce fichier n'est plus en attente, le renvoyer. 409 changed_meanwhile : une saisie a eu lieu pendant la restauration, rien n'a changé ; le renvoyer aussi."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [id], properties: { id: { type: string } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/BackupSummary' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '409': { description: Conflit, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/backup/previous:
+    get:
+      tags: [admin]
+      summary: "L'état d'avant la dernière restauration, ou null"
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/PreviousBackup' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/backup/undo:
+    post:
+      tags: [admin]
+      summary: "Revient à l'état d'avant la dernière restauration ; un second appel la refait"
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/BackupSummary' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '409': { description: Conflit, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/clock:
+    get:
+      tags: [admin]
+      summary: "L'heure du tableau et d'où elle vient (box Android)"
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/BoxClock' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    post:
+      tags: [admin]
+      summary: "Met le tableau à l'heure du téléphone"
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/BoxClockInput' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/BoxClock' } } } }
+        '400': { description: Date invalide, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '409': { description: "internet_time : Internet a donné l'heure depuis moins de 7 jours", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/import-report:
+    get:
+      tags: [admin]
+      summary: "Entrées de l'ancien tableau que l'import n'a pas su reprendre"
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ImportReport' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    delete:
+      tags: [admin]
+      summary: "Efface le rapport"
+      responses:
+        '204': { description: OK }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/prayers:
+    get:
+      tags: [admin]
+      summary: "Liste (office)"
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/PrayerList' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    post:
+      tags: [admin]
+      summary: "Crée (office)"
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/PrayerInput' } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Prayer' } } } }
+        '400': { description: Bad input, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/prayers/reorder:
+    post:
+      tags: [admin]
+      summary: "Range les offices : sort_order suit l'ordre des ids"
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/PrayerReorderInput' } } }
+      responses:
+        '204': { description: OK }
+        '400': { description: Bad input, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/prayers/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [admin]
+      summary: "Lit"
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Prayer' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    patch:
+      tags: [admin]
+      summary: "Remplace tous les champs modifiables"
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/PrayerInput' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Prayer' } } } }
+        '400': { description: Bad input, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    delete:
+      tags: [admin]
+      summary: "Supprime"
+      responses:
+        '204': { description: OK }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/hazkarot:
+    get:
+      tags: [admin]
+      summary: "Liste (hazkara)"
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/HazkaraList' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    post:
+      tags: [admin]
+      summary: "Crée (hazkara)"
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/HazkaraInput' } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Hazkara' } } } }
+        '400': { description: Bad input, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/hazkarot/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [admin]
+      summary: "Lit"
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Hazkara' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    patch:
+      tags: [admin]
+      summary: "Remplace tous les champs modifiables"
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/HazkaraInput' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Hazkara' } } } }
+        '400': { description: Bad input, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    delete:
+      tags: [admin]
+      summary: "Supprime"
+      responses:
+        '204': { description: OK }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/announcements:
+    get:
+      tags: [admin]
+      summary: Liste annonces
+      parameters:
+        - { name: limit,  in: query, schema: { type: integer, default: 50, maximum: 200 } }
+        - { name: offset, in: query, schema: { type: integer, default: 0,  minimum: 0 } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/AnnouncementList' } } }
+        '401':
+          description: Unauthorized
+          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+    post:
+      tags: [admin]
+      summary: Crée une annonce
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/AnnouncementInput' } } }
+      responses:
+        '201':
+          description: Created
+          content: { application/json: { schema: { $ref: '#/components/schemas/Announcement' } } }
+        '400':
+          description: Invalid input
+          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+        '401':
+          description: Unauthorized
+          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+
+  /api/admin/announcements/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [admin]
+      summary: Récupère une annonce
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/Announcement' } } }
+        '404':
+          description: Not found
+          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+    patch:
+      tags: [admin]
+      summary: Met à jour une annonce
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/AnnouncementInput' } } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/Announcement' } } }
+        '404':
+          description: Not found
+          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+    delete:
+      tags: [admin]
+      summary: Supprime une annonce
+      responses:
+        '204': { description: OK }
+        '404':
+          description: Not found
+          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+
+  /api/admin/events:
+    get:
+      tags: [admin]
+      summary: Liste events
+      parameters:
+        - { name: limit,  in: query, schema: { type: integer, default: 50, maximum: 200 } }
+        - { name: offset, in: query, schema: { type: integer, default: 0, minimum: 0 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/EventList' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    post:
+      tags: [admin]
+      summary: Crée un event
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/EventInput' } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }
+        '400': { description: Bad input, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/events/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [admin]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    patch:
+      tags: [admin]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/EventInput' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    delete:
+      tags: [admin]
+      responses:
+        '204': { description: OK }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/sponsors:
+    get:
+      tags: [admin]
+      summary: Liste sponsors
+      parameters:
+        - { name: limit,  in: query, schema: { type: integer, default: 50, maximum: 200 } }
+        - { name: offset, in: query, schema: { type: integer, default: 0, minimum: 0 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SponsorList' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    post:
+      tags: [admin]
+      summary: Crée un sponsor
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SponsorInput' } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Sponsor' } } } }
+        '400': { description: Bad input, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/sponsors/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [admin]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Sponsor' } } } }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    patch:
+      tags: [admin]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SponsorInput' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Sponsor' } } } }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    delete:
+      tags: [admin]
+      responses:
+        '204': { description: OK }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/urgent-alerts:
+    get:
+      tags: [admin]
+      summary: Liste alertes urgentes
+      parameters:
+        - { name: limit,  in: query, schema: { type: integer, default: 50, maximum: 200 } }
+        - { name: offset, in: query, schema: { type: integer, default: 0, minimum: 0 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/UrgentAlertList' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    post:
+      tags: [admin]
+      summary: Crée une alerte urgente
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/UrgentAlertInput' } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/UrgentAlert' } } } }
+        '400': { description: Bad input, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/urgent-alerts/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [admin]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/UrgentAlert' } } } }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    patch:
+      tags: [admin]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/UrgentAlertInput' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/UrgentAlert' } } } }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    delete:
+      tags: [admin]
+      responses:
+        '204': { description: OK }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/urgent-alerts/{id}/dismiss:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+    post:
+      tags: [admin]
+      summary: Marque l'alerte comme dismissed
+      responses:
+        '204': { description: OK }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/halakha:
+    get:
+      tags: [admin]
+      summary: Liste halakhot
+      parameters:
+        - { name: limit,  in: query, schema: { type: integer, default: 50, maximum: 200 } }
+        - { name: offset, in: query, schema: { type: integer, default: 0, minimum: 0 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/HalakhaList' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    post:
+      tags: [admin]
+      summary: Crée une halakha
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/HalakhaInput' } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Halakha' } } } }
+        '400': { description: Bad input, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/halakha/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [admin]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Halakha' } } } }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    patch:
+      tags: [admin]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/HalakhaInput' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Halakha' } } } }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    delete:
+      tags: [admin]
+      responses:
+        '204': { description: OK }
+        '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/shabbat-state:
+    get:
+      operationId: getShabbatState
+      tags: [admin]
+      responses:
+        '200':
+          description: Current Shabbat state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShabbatStateResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /api/admin/site:
+    get:
+      tags: [admin]
+      summary: Renvoie site_config
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SiteConfig' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    patch:
+      tags: [admin]
+      summary: Met à jour site_config
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SiteConfigInput' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SiteConfig' } } } }
+        '400': { description: Bad input, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/media:
+    post:
+      tags: [admin]
+      summary: Upload média (image)
+      description: "Box : le fichier lui-même dans le corps, en image/jpeg ou image/png, 3 Mo et 4096 pixels de côté au plus (413 too_large, 400 invalid_input). Une image qui ne sert ni à une annonce ni de logo est effacée après un jour."
+      requestBody:
+        required: true
+        content:
+          image/jpeg: { schema: { type: string, format: binary } }
+          image/png:  { schema: { type: string, format: binary } }
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Media' }
+        '400':
+          description: Invalid file
+          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+        '401':
+          description: Unauthorized
+          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+
+  /api/media/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [admin]
+      summary: Sert le fichier (public, pas d'auth)
+      responses:
+        '200':
+          description: OK
+          content:
+            image/*:
+              schema: { type: string, format: binary }
+        '404': { description: Not found }
+
+  /api/display/config:
+    get:
+      tags: [display]
+      summary: Configuration de site visible côté Display
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisplayConfig' } } }
+
+  /api/display/data:
+    get:
+      tags: [display]
+      summary: Snapshot complet pour rendu Display (no auth)
+      parameters:
+        - { name: now, in: query, required: false, schema: { type: string, format: date-time }, description: "Override pour tests" }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/DisplayData' } } }
+
+  /api/display/stream:
+    get:
+      tags: [display]
+      summary: WebSocket pour push events. Envoie {type, payload} JSON par message.
+      responses:
+        '101': { description: "Switching protocols" }
+
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:   { type: string }
+        details: { type: string }
+
+    AdminMeResponse:
+      type: object
+      required: [authenticated]
+      properties:
+        authenticated:        { type: boolean }
+
+    Announcement:
+      type: object
+      required: [id, title, body_md, language, start_at, priority, weight, created_at, created_by]
+      properties:
+        id:             { type: integer, format: int64 }
+        title:          { type: string }
+        body_md:        { type: string }
+        language:       { type: string, example: "fr" }
+        image_media_id: { type: integer, format: int64, nullable: true }
+        start_at:       { type: string, format: date-time }
+        end_at:         { type: string, format: date-time, nullable: true }
+        priority:       { type: string, enum: [normal, important, urgent] }
+        weight:         { type: integer, minimum: 1, maximum: 5 }
+        hebrew_from:    { type: string, nullable: true, description: "Box : période hébraïque, à la place de start_at et end_at (alors ignorés). « 5787-Nisan-15 », ou « Nisan-15 » tous les ans. hebrew_from et hebrew_to vont ensemble, tous deux avec ou sans année" }
+        hebrew_to:      { type: string, nullable: true, description: "Dernier jour compris ; il finit au coucher du soleil" }
+        yearly:         { type: boolean, description: "Box : la période start_at – end_at revient chaque année civile. Demande end_at, moins d'un an après" }
+        weekdays:       { type: array, nullable: true, maxItems: 7, items: { type: integer, minimum: 0, maximum: 6 }, description: "Box : seulement ces jours, 0 = dimanche. Vide ou null = tous. Interdit si hours.from_day est donné" }
+        hours:
+          nullable: true
+          description: "Box : null = toute la journée"
+          allOf: [ { $ref: '#/components/schemas/AnnouncementHours' } ]
+        seconds:        { type: integer, nullable: true, minimum: 5, maximum: 120, description: "Box : durée à l'écran ; null = celle de l'écran Annonces" }
+        image_only:     { type: boolean, description: "Box : l'image seule, sans titre ni texte. Demande image_media_id" }
+        full:           { type: boolean, description: "Box : prend toute la place à son tour, même avec des panneaux fixes" }
+        exclusive:      { type: boolean, description: "Box : tant qu'elle est active, rien d'autre ne passe (sauf une alerte critique) ; l'heure et la date restent" }
+        hidden:         { type: boolean, description: "Box : brouillon, gardé mais pas affiché" }
+        created_at:     { type: string, format: date-time }
+        created_by:     { type: string }
+
+    AnnouncementInput:
+      type: object
+      required: [title, body_md, language, start_at, priority, weight]
+      properties:
+        title:          { type: string, minLength: 1, maxLength: 200 }
+        body_md:        { type: string, maxLength: 4000 }
+        language:       { type: string, minLength: 2, maxLength: 5 }
+        image_media_id: { type: integer, format: int64, nullable: true }
+        start_at:       { type: string, format: date-time }
+        end_at:         { type: string, format: date-time, nullable: true }
+        priority:       { type: string, enum: [normal, important, urgent] }
+        weight:         { type: integer, minimum: 1, maximum: 5 }
+        hebrew_from:    { type: string, nullable: true, description: "Box : période hébraïque, à la place de start_at et end_at (alors ignorés). « 5787-Nisan-15 », ou « Nisan-15 » tous les ans. hebrew_from et hebrew_to vont ensemble, tous deux avec ou sans année" }
+        hebrew_to:      { type: string, nullable: true, description: "Dernier jour compris ; il finit au coucher du soleil" }
+        yearly:         { type: boolean, description: "Box : la période start_at – end_at revient chaque année civile. Demande end_at, moins d'un an après" }
+        weekdays:       { type: array, nullable: true, maxItems: 7, items: { type: integer, minimum: 0, maximum: 6 }, description: "Box : seulement ces jours, 0 = dimanche. Vide ou null = tous. Interdit si hours.from_day est donné" }
+        hours:
+          nullable: true
+          description: "Box : null = toute la journée"
+          allOf: [ { $ref: '#/components/schemas/AnnouncementHours' } ]
+        seconds:        { type: integer, nullable: true, minimum: 5, maximum: 120, description: "Box : durée à l'écran ; null = celle de l'écran Annonces" }
+        image_only:     { type: boolean, description: "Box : l'image seule, sans titre ni texte. Demande image_media_id" }
+        full:           { type: boolean, description: "Box : prend toute la place à son tour, même avec des panneaux fixes" }
+        exclusive:      { type: boolean, description: "Box : tant qu'elle est active, rien d'autre ne passe (sauf une alerte critique) ; l'heure et la date restent" }
+        hidden:         { type: boolean, description: "Box : brouillon, gardé mais pas affiché" }
+
+    AnnouncementMoment:
+      type: object
+      description: "kind=fixed : time. kind=relative : anchor et offset_min."
+      required: [kind]
+      properties:
+        kind:       { type: string, enum: [fixed, relative] }
+        time:       { type: string, pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" }
+        anchor:     { type: string, enum: [alot, misheyakir, sunrise, shma_mga, shma_gra, tfila_mga, tfila_gra, chatzot, mincha_gedola, mincha_ketana, plag, sunset, nightfall, tzeit_72, chatzot_night, candle_lighting] }
+        offset_min: { type: integer, minimum: -720, maximum: 720 }
+
+    AnnouncementHours:
+      type: object
+      description: "Sans from_day/to_day : chaque jour de from à to (to avant from = jusqu'au lendemain). Avec : une fois par semaine, sans interruption, du jour from_day à from jusqu'au jour to_day à to."
+      required: [from, to]
+      properties:
+        from:     { $ref: '#/components/schemas/AnnouncementMoment' }
+        to:       { $ref: '#/components/schemas/AnnouncementMoment' }
+        from_day: { type: integer, nullable: true, minimum: 0, maximum: 6 }
+        to_day:   { type: integer, nullable: true, minimum: 0, maximum: 6 }
+
+    AnnouncementList:
+      type: object
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Announcement' } }
+        total: { type: integer }
+
+    Media:
+      type: object
+      required: [id, filename, mime, width, height, bytes, url, created_at]
+      properties:
+        id:         { type: integer, format: int64 }
+        filename:   { type: string }
+        mime:       { type: string }
+        width:      { type: integer }
+        height:     { type: integer }
+        bytes:      { type: integer }
+        url:        { type: string, description: "URL relative pour servir le fichier" }
+        created_at: { type: string, format: date-time }
+
+    Event:
+      type: object
+      required: [id, title, description_md, language, location_label, created_at]
+      properties:
+        id:               { type: integer, format: int64 }
+        title:            { type: string }
+        description_md:   { type: string }
+        image_media_id:   { type: integer, format: int64, nullable: true }
+        at_civil_date:    { type: string, nullable: true, example: "2026-12-12" }
+        at_hebrew_date:   { type: string, nullable: true, description: "« 5787-Nisan-15 », ou « Nisan-15 » chaque année. Mois : Nisan, Iyyar, Sivan, Tamuz, Av, Elul, Tishrei, Cheshvan, Kislev, Tevet, Sh'vat, Adar, Adar I, Adar II. Box : avec at_time, une heure après le coucher du soleil tombe la veille au soir" }
+        at_time:          { type: string, nullable: true, example: "20:00" }
+        language:         { type: string }
+        location_label:   { type: string }
+        recurrence_rule:  { type: string, nullable: true }
+        created_at:       { type: string, format: date-time }
+
+    EventInput:
+      type: object
+      required: [title, language]
+      properties:
+        title:            { type: string, minLength: 1, maxLength: 200 }
+        description_md:   { type: string, maxLength: 4000 }
+        image_media_id:   { type: integer, format: int64, nullable: true }
+        at_civil_date:    { type: string, nullable: true, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        at_hebrew_date:   { type: string, nullable: true, description: "« 5787-Nisan-15 », ou « Nisan-15 » chaque année. Mois : Nisan, Iyyar, Sivan, Tamuz, Av, Elul, Tishrei, Cheshvan, Kislev, Tevet, Sh'vat, Adar, Adar I, Adar II. Box : avec at_time, une heure après le coucher du soleil tombe la veille au soir" }
+        at_time:          { type: string, nullable: true, pattern: "^\\d{2}:\\d{2}$" }
+        language:         { type: string }
+        location_label:   { type: string, maxLength: 200 }
+        recurrence_rule:  { type: string, nullable: true }
+
+    EventList:
+      type: object
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Event' } }
+        total: { type: integer }
+
+    DisplayConfig:
+      type: object
+      required: [name, latitude, longitude, timezone, primary_language, active_template_h, active_template_v, show_seconds, shabbat_mode]
+      properties:
+        name:               { type: string }
+        latitude:           { type: number, format: double }
+        longitude:          { type: number, format: double }
+        elevation_m:        { type: number, format: double }
+        timezone:           { type: string }
+        primary_language:   { type: string }
+        secondary_language: { type: string, nullable: true }
+        active_template_h:  { type: string }
+        active_template_v:  { type: string }
+        show_seconds:       { type: boolean }
+        shabbat_mode:       { type: string, enum: [board, static_frozen], description: "Pendant Chabbat et les fêtes : le tableau de tous les jours, ou un écran fixe" }
+        candle_lighting_offset_min: { type: integer }
+        havdalah_opinion:   { type: string }
+        logo_url:           { type: string, nullable: true }
+        theme:              { type: string, description: "Box Android seulement" }
+
+    DisplayData:
+      type: object
+      description: Opaque payload — see internal/display.Data. Keys may evolve.
+      additionalProperties: true
+      properties:
+        shabbat_state:
+          type: string
+          enum: [normal, pre, active, motzaei]
+          description: Computed state relative to next Shabbat-or-Yom-Tov window
+
+    Sponsor:
+      type: object
+      required: [id, sponsor_label, dedication_md, created_at]
+      properties:
+        id:                          { type: integer, format: int64 }
+        sponsor_label:               { type: string }
+        dedication_md:               { type: string }
+        valid_date_civil:            { type: string, nullable: true }
+        valid_date_hebrew:           { type: string, nullable: true, description: "« 5787-Nisan-15 », ou « Nisan-15 » chaque année. Mois : Nisan, Iyyar, Sivan, Tamuz, Av, Elul, Tishrei, Cheshvan, Kislev, Tevet, Sh'vat, Adar, Adar I, Adar II. Box : avec at_time, une heure après le coucher du soleil tombe la veille au soir" }
+        image_media_id:              { type: integer, format: int64, nullable: true }
+        linked_memorial_person_id:   { type: integer, format: int64, nullable: true }
+        created_at:                  { type: string, format: date-time }
+
+    SponsorInput:
+      type: object
+      required: [sponsor_label]
+      properties:
+        sponsor_label:               { type: string, minLength: 1, maxLength: 200 }
+        dedication_md:               { type: string, maxLength: 4000 }
+        valid_date_civil:            { type: string, nullable: true, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        valid_date_hebrew:           { type: string, nullable: true, description: "« 5787-Nisan-15 », ou « Nisan-15 » chaque année. Mois : Nisan, Iyyar, Sivan, Tamuz, Av, Elul, Tishrei, Cheshvan, Kislev, Tevet, Sh'vat, Adar, Adar I, Adar II. Box : avec at_time, une heure après le coucher du soleil tombe la veille au soir" }
+        image_media_id:              { type: integer, format: int64, nullable: true }
+        linked_memorial_person_id:   { type: integer, format: int64, nullable: true }
+
+    SponsorList:
+      type: object
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Sponsor' } }
+        total: { type: integer }
+
+    UrgentAlert:
+      type: object
+      required: [id, message, language, style, start_at, expires_at, created_at]
+      properties:
+        id:           { type: integer, format: int64 }
+        message:      { type: string }
+        language:     { type: string }
+        style:        { type: string, enum: [info, warning, critical] }
+        start_at:     { type: string, format: date-time }
+        expires_at:   { type: string, format: date-time }
+        dismissed_at: { type: string, format: date-time, nullable: true }
+        created_at:   { type: string, format: date-time }
+
+    UrgentAlertInput:
+      type: object
+      required: [message, language, style, start_at, expires_at]
+      properties:
+        message:     { type: string, minLength: 1, maxLength: 500 }
+        language:    { type: string }
+        style:       { type: string, enum: [info, warning, critical] }
+        start_at:    { type: string, format: date-time }
+        expires_at:  { type: string, format: date-time }
+
+    UrgentAlertList:
+      type: object
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/UrgentAlert' } }
+        total: { type: integer }
+
+    Halakha:
+      type: object
+      required: [id, text_md, language, source_label, priority, created_at]
+      properties:
+        id:               { type: integer, format: int64 }
+        text_md:          { type: string }
+        language:         { type: string }
+        source_label:     { type: string }
+        for_date_civil:   { type: string, nullable: true }
+        for_date_hebrew:  { type: string, nullable: true, description: "« 5787-Nisan-15 », ou « Nisan-15 » chaque année. Mois : Nisan, Iyyar, Sivan, Tamuz, Av, Elul, Tishrei, Cheshvan, Kislev, Tevet, Sh'vat, Adar, Adar I, Adar II. Box : avec at_time, une heure après le coucher du soleil tombe la veille au soir" }
+        recurrence_rule:  { type: string, nullable: true }
+        priority:         { type: integer }
+        created_at:       { type: string, format: date-time }
+
+    HalakhaInput:
+      type: object
+      required: [text_md, language]
+      properties:
+        text_md:          { type: string, minLength: 1, maxLength: 4000 }
+        language:         { type: string }
+        source_label:     { type: string, maxLength: 200 }
+        for_date_civil:   { type: string, nullable: true, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        for_date_hebrew:  { type: string, nullable: true, description: "« 5787-Nisan-15 », ou « Nisan-15 » chaque année. Mois : Nisan, Iyyar, Sivan, Tamuz, Av, Elul, Tishrei, Cheshvan, Kislev, Tevet, Sh'vat, Adar, Adar I, Adar II. Box : avec at_time, une heure après le coucher du soleil tombe la veille au soir" }
+        recurrence_rule:  { type: string, nullable: true }
+        priority:         { type: integer, minimum: 1, maximum: 99, default: 1 }
+
+    HalakhaList:
+      type: object
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Halakha' } }
+        total: { type: integer }
+
+    SiteConfig:
+      type: object
+      required: [name, latitude, longitude, timezone, primary_language, active_template_h, active_template_v, shabbat_mode, show_seconds]
+      properties:
+        name:                       { type: string }
+        latitude:                   { type: number, format: double }
+        longitude:                  { type: number, format: double }
+        elevation_m:                { type: number, format: double }
+        timezone:                   { type: string }
+        logo_media_id:              { type: integer, format: int64, nullable: true }
+        default_nusach:             { type: string, enum: [ashkenaz, sefarad, edot_hamizrach] }
+        candle_lighting_offset_min: { type: integer }
+        havdalah_opinion:           { type: string }
+        primary_language:           { type: string }
+        secondary_language:         { type: string, nullable: true }
+        shabbat_mode:               { type: string, enum: [board, static_frozen], description: "Pendant Chabbat et les fêtes : le tableau de tous les jours, ou un écran fixe" }
+        active_template_h:          { type: string }
+        active_template_v:          { type: string }
+        show_seconds:               { type: boolean }
+        # Box Android seulement.
+        theme:                      { type: string }
+        city_id:                    { type: string, description: "Voir /api/admin/cities ; la choisir remplit position, fuseau, Israël et allumage, sauf champs envoyés avec" }
+        israel:                     { type: boolean }
+        vertical:                   { type: boolean, description: "Écran tourné en hauteur" }
+        countdowns:                 { $ref: '#/components/schemas/Countdowns' }
+        evenings: { $ref: '#/components/schemas/Evenings' }
+        layout:                     { $ref: '#/components/schemas/Layout' }
+        day_times:                  { type: array, items: { type: string }, description: "Horaires du jour affichés ; codes de /api/admin/day-times" }
+
+    SiteConfigInput:
+      type: object
+      properties:
+        name:                       { type: string, minLength: 1, maxLength: 200 }
+        latitude:                   { type: number, minimum: -90, maximum: 90 }
+        longitude:                  { type: number, minimum: -180, maximum: 180 }
+        elevation_m:                { type: number, minimum: -1000, maximum: 9000 }
+        timezone:                   { type: string }
+        logo_media_id:              { type: integer, format: int64, nullable: true }
+        default_nusach:             { type: string, enum: [ashkenaz, sefarad, edot_hamizrach] }
+        candle_lighting_offset_min: { type: integer, minimum: 0, maximum: 120 }
+        havdalah_opinion:           { type: string }
+        primary_language:           { type: string }
+        secondary_language:         { type: string, nullable: true }
+        shabbat_mode:               { type: string, enum: [board, static_frozen], description: "Pendant Chabbat et les fêtes : le tableau de tous les jours, ou un écran fixe" }
+        active_template_h:          { type: string }
+        active_template_v:          { type: string }
+        show_seconds:               { type: boolean }
+        # Box Android seulement.
+        theme:                      { type: string }
+        city_id:                    { type: string, description: "Voir /api/admin/cities ; la choisir remplit position, fuseau, Israël et allumage, sauf champs envoyés avec" }
+        israel:                     { type: boolean }
+        vertical:                   { type: boolean, description: "Écran tourné en hauteur" }
+        countdowns:                 { $ref: '#/components/schemas/Countdowns' }
+        evenings: { $ref: '#/components/schemas/Evenings' }
+        layout:                     { $ref: '#/components/schemas/LayoutInput' }
+        day_times:                  { type: array, minItems: 1, items: { type: string }, description: "Horaires du jour affichés ; remplace toute la liste, l'ordre est celui des heures" }
+
+    # ---- Box Android seulement ----
+    LayoutMode:
+      type: string
+      description: "panels : panneaux fixes et centre tournant ; full : tout en grand, tour à tour ; mixed : panneaux, et les écrans marqués full prennent toute la place à leur tour"
+      enum: [panels, full, mixed]
+
+    LayoutSide:
+      type: string
+      enum: [none, weekday, shabbat, day_times, memorials, announcements, classes]
+
+    LayoutBottom:
+      type: string
+      enum: [none, day_times, holy_times]
+
+    LayoutScreenType:
+      type: string
+      enum: [occasion, weekday, shabbat, day_times, memorials, holy_times, announcements, events, halakha, sponsors, classes]
+
+    LayoutScreen:
+      type: object
+      required: [type, "on", seconds, full]
+      properties:
+        type:    { $ref: '#/components/schemas/LayoutScreenType' }
+        "on":    { type: boolean }
+        seconds: { type: integer, minimum: 5, maximum: 120, description: "Durée de chaque page de cet écran" }
+        full:    { type: boolean, description: "Ne sert qu'en mode mixed" }
+
+    Layout:
+      type: object
+      description: "Un contenu posé dans une zone fixe n'est pas répété dans la rotation, sauf en mixed s'il est marqué full."
+      required: [mode, right, left, bottom, countdown, next_service, screens]
+      properties:
+        mode:      { $ref: '#/components/schemas/LayoutMode' }
+        right:     { $ref: '#/components/schemas/LayoutSide' }
+        left:      { $ref: '#/components/schemas/LayoutSide' }
+        bottom:    { $ref: '#/components/schemas/LayoutBottom' }
+        countdown: { type: boolean, description: "Petite horloge des secondes avant l'écran suivant" }
+        next_service: { type: boolean, description: "Le prochain office toujours affiché, dans les trois modèles" }
+        screens:   { type: array, minItems: 10, maxItems: 10, items: { $ref: '#/components/schemas/LayoutScreen' } }
+
+    LayoutInput:
+      type: object
+      description: "Un champ absent garde sa valeur. right et left sont les vrais côtés de l'écran. Refusé : un même contenu dans deux zones, aucun écran actif, liste incomplète."
+      properties:
+        mode:      { $ref: '#/components/schemas/LayoutMode' }
+        right:     { $ref: '#/components/schemas/LayoutSide' }
+        left:      { $ref: '#/components/schemas/LayoutSide' }
+        bottom:    { $ref: '#/components/schemas/LayoutBottom' }
+        countdown: { type: boolean }
+        next_service: { type: boolean }
+        screens:   { type: array, minItems: 10, maxItems: 10, description: "Remplace toute la liste : les dix écrans, dans l'ordre, chacun une fois", items: { $ref: '#/components/schemas/LayoutScreen' } }
+
+    BoxClock:
+      type: object
+      required: [now, source, synced_at, phone_allowed]
+      properties:
+        now:       { type: string, format: date-time }
+        source:    { type: string, enum: [internet, phone, device], description: "device : l'horloge de l'appareil, jamais vérifiée" }
+        synced_at: { type: string, format: date-time, nullable: true }
+        phone_allowed: { type: boolean, description: "La box accepte l'heure du téléphone. Faux si Internet a donné l'heure récemment, sans redémarrage depuis" }
+
+    BoxClockInput:
+      type: object
+      required: [now]
+      properties:
+        now: { type: string, format: date-time }
+
+    AdminInfo:
+      type: object
+      required: [auth]
+      properties:
+        auth: { type: string, enum: [code, password] }
+
+    PairInput:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, minLength: 6, maxLength: 20, description: "Six chiffres ; espaces et tirets ignorés" }
+
+    Device:
+      type: object
+      required: [id, label, created_at, last_seen_at, current]
+      properties:
+        id:           { type: string }
+        label:        { type: string, example: "iPhone · Safari" }
+        created_at:   { type: string, format: date-time }
+        last_seen_at: { type: string, format: date-time }
+        current:      { type: boolean, description: "L'appareil qui fait la demande" }
+
+    DeviceList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Device' } }
+
+    City:
+      type: object
+      required: [id, names, latitude, longitude, elevation_m, timezone, israel, candle_lighting_offset_min]
+      properties:
+        id: { type: string }
+        names:
+          type: object
+          required: [fr, he, en]
+          properties:
+            fr: { type: string }
+            he: { type: string }
+            en: { type: string }
+        latitude:    { type: number, format: double }
+        longitude:   { type: number, format: double }
+        elevation_m: { type: number, format: double }
+        timezone:    { type: string }
+        israel:      { type: boolean }
+        candle_lighting_offset_min: { type: integer }
+
+    CityList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/City' } }
+
+    ThemeList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { type: string }, example: [modern_dark, jerusalem] }
+
+    BackupSummary:
+      type: object
+      required: [created_at, name, counts, images, warnings]
+      properties:
+        created_at: { type: string, format: date-time }
+        name:       { type: string, description: "Nom de la synagogue ; peut être vide" }
+        counts:
+          type: object
+          description: "Nombre d'entrées par liste : prayers, hazkarot, announcements, urgent-alerts, halakha, events, sponsors"
+          additionalProperties: { type: integer }
+        images:     { type: integer }
+        warnings:   { type: array, items: { $ref: '#/components/schemas/BackupWarning' } }
+
+    ReceivedBackup:
+      allOf:
+        - { $ref: '#/components/schemas/BackupSummary' }
+        - { type: object, required: [id], properties: { id: { type: string, description: "À donner à /restore" } } }
+
+    PreviousBackup:
+      type: object
+      required: [previous]
+      properties:
+        previous:
+          nullable: true
+          allOf: [{ $ref: '#/components/schemas/BackupSummary' }]
+
+    BackupWarning:
+      type: object
+      required: [collection, label, reason]
+      properties:
+        collection: { type: string, description: "Nom de la liste, ou site pour le logo" }
+        label:      { type: string, description: "Début du titre ou du nom de l'entrée" }
+        reason:     { type: string, enum: [not_supported, image_missing], description: "not_supported : entrée laissée de côté ; image_missing : reprise sans son image" }
+
+    CountdownSettings:
+      type: object
+      description: "Entre dans la rotation start_min avant l'heure, reste seul à l'écran dès hold_min avant, s'en va after_min après"
+      properties:
+        "on":      { type: boolean }
+        start_min: { type: integer, minimum: 1, maximum: 60 }
+        hold_min:  { type: integer, minimum: 0, maximum: 60, description: "Pas plus que start_min ; 0 = jamais seul avant l'heure" }
+        after_min: { type: integer, minimum: 0, maximum: 30 }
+        full:      { type: boolean, description: "Sur tout l'écran ; sinon au centre, à côté des panneaux" }
+
+    Countdowns:
+      type: object
+      description: "Écrans netz et Chema. À l'envoi, tout champ absent garde sa valeur"
+      properties:
+        netz:
+          allOf:
+            - { $ref: '#/components/schemas/CountdownSettings' }
+            - { type: object, properties: { visible: { type: boolean, description: "Lever calculé avec l'altitude" } } }
+        shma:
+          allOf:
+            - { $ref: '#/components/schemas/CountdownSettings' }
+            - { type: object, description: "Au moins un avis si on", properties: { mga: { type: boolean }, gra: { type: boolean } } }
+
+    EveningSettings:
+      type: object
+      description: "offset_min après son heure, l'écran reste seul pendant hold_min, puis passe avec les autres jusqu'à minuit"
+      properties:
+        "on":       { type: boolean }
+        offset_min: { type: integer, minimum: 0, maximum: 120 }
+        hold_min:   { type: integer, minimum: 0, maximum: 180, description: "0 = jamais seul" }
+        full:       { type: boolean, description: "Sur tout l'écran ; sinon au centre, à côté des panneaux" }
+        blessing:   { type: boolean, description: "Avec le texte de la bénédiction" }
+
+    Evenings:
+      type: object
+      description: "Écrans du Omer et de Hanouka. À l'envoi, tout champ absent garde sa valeur"
+      properties:
+        omer:
+          description: "Son heure : la nuit, selon l'avis de sortie de la synagogue (havdalah_opinion)"
+          allOf:
+            - { $ref: '#/components/schemas/EveningSettings' }
+            - { type: object, properties: { baomer: { type: boolean, description: "« בעומר » au lieu de « לעומר »" } } }
+        chanukah:
+          description: "Son heure : from. Le vendredi, il se termine à l'allumage de Chabbat, sans suivre from ni offset_min. À la sortie de Chabbat, toujours la nuit"
+          allOf:
+            - { $ref: '#/components/schemas/EveningSettings' }
+            - { type: object, properties: { from: { type: string, enum: [sunset, nightfall] }, shel: { type: boolean, description: "« נר של חנוכה » au lieu de « נר חנוכה »" } } }
+
+    DayTimeChoices:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/DayTimeChoice' } }
+
+    DayTimeChoice:
+      type: object
+      required: [key, labels, "on", by_default, only_some_days, today]
+      properties:
+        key:            { type: string }
+        labels:
+          type: object
+          description: "Libellé court du tableau, par langue"
+          required: [he, fr, en]
+          properties:
+            he: { type: string }
+            fr: { type: string }
+            en: { type: string }
+        "on":           { type: boolean, description: "Affiché en ce moment sur le tableau, les jours où il existe" }
+        by_default:     { type: boolean }
+        only_some_days: { type: boolean, description: "N'existe que certains jours : Chabbat, fête, jeûne, veille de Pessa'h" }
+        today:          { type: string, format: date-time, nullable: true }
+
+    ImportReport:
+      type: object
+      required: [warnings]
+      properties:
+        warnings: { type: array, items: { type: string } }
+
+    PrayerTime:
+      type: object
+      description: "kind=fixed : summer et winter. kind=relative : anchor et offset_min. kind=none : office sans heure (seul horaire de l'office)."
+      required: [kind]
+      properties:
+        kind:       { type: string, enum: [fixed, relative, none] }
+        summer:     { type: string, pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" }
+        winter:     { type: string, pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" }
+        anchor:     { type: string, enum: [alot, misheyakir, sunrise, shma_mga, shma_gra, tfila_mga, tfila_gra, chatzot, mincha_gedola, mincha_ketana, plag, sunset, nightfall, tzeit_72, chatzot_night, candle_lighting, last_candle_lighting], description: "nightfall = sortie des étoiles, de Chabbat ou de la fête ; tzeit_72 = Rabbénou Tam ; candle_lighting = entrée de Chabbat ou de la fête ; last_candle_lighting = entrée du Chabbat précédent" }
+        offset_min: { type: integer, minimum: -720, maximum: 720, description: "Négatif = avant" }
+
+    Prayer:
+      type: object
+      required: [id, sort_order, created_at, day_code, service, is_class, minyanim, rounding, rosh_chodesh_only]
+      properties:
+        id:                 { type: integer, format: int64 }
+        sort_order:         { type: integer }
+        created_at:         { type: string, format: date-time }
+        day_code:           { type: integer, minimum: 0, maximum: 9999, description: "1 = semaine, 2 = Chabbat, 6 à 36 = jours particuliers (codes de l'ancien service, voir DayTypes.kt)" }
+        service:            { type: string, minLength: 1, maxLength: 200, description: "Nom affiché" }
+        is_class:           { type: boolean, description: "Cours et non office" }
+        minyanim:           { type: array, minItems: 1, maxItems: 20, items: { $ref: '#/components/schemas/PrayerTime' } }
+        rounding:           { type: string, enum: [none, closest, up, down], description: "Arrondi à 5 minutes des horaires relatifs" }
+        reference_day:      { type: integer, minimum: 0, maximum: 6, nullable: true, description: "0 = dimanche … 6 = Chabbat : jour de la semaine dont on prend le zman ; null = le jour même" }
+        valid_from:         { type: string, nullable: true, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        valid_to:           { type: string, nullable: true, pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "Compris" }
+        rosh_chodesh_only:  { type: boolean }
+        eve:                { type: boolean, nullable: true, description: "L'office a lieu la veille (vendredi pour Chabbat). null = deviné d'après le nom" }
+        weekdays:           { type: array, nullable: true, maxItems: 7, items: { type: integer, minimum: 0, maximum: 6 }, description: "Seulement ces jours, 0 = dimanche ; null ou vide = tous. Pour day_code 1, 9, 14 et 17" }
+        period:             { type: string, nullable: true, enum: [ten_days, selichot_sephardi, selichot_ashkenazi, null], description: "Seulement pendant les dix jours de pénitence, ou les Selihot" }
+        reference_week:     { type: string, nullable: true, enum: [earliest, latest, null], description: "Le zman le plus tôt ou le plus tard de la semaine, au lieu de reference_day. Pour day_code 1, 9, 14 et 17, comme reference_day" }
+        description:        { type: string, maxLength: 200, description: "Précision affichée sous le nom, par exemple le lieu" }
+        teacher:            { type: string, maxLength: 200, description: "Qui donne le cours, affiché sous le nom" }
+        length_min:         { type: integer, nullable: true, minimum: 1, maximum: 600, description: "Durée, affichée sous le nom" }
+        days_before:        { type: integer, nullable: true, minimum: 1, maximum: 10, description: "Jours particuliers : afficher les horaires tant de jours avant ; null = 5" }
+        hidden:             { type: boolean, description: "Gardé mais pas affiché sur le tableau" }
+        hebrew_from:        { type: string, nullable: true, description: "Période hébraïque, à la place de valid_from et valid_to (400 si les deux). « Elul-1 » tous les ans, ou « 5787-Elul-1 ». Le jour commence au coucher du soleil de la veille. hebrew_from et hebrew_to vont ensemble, tous deux avec ou sans année" }
+        hebrew_to:          { type: string, nullable: true, description: "Compris" }
+
+    PrayerInput:
+      type: object
+      required: [day_code, service, is_class, minyanim, rounding, rosh_chodesh_only]
+      properties:
+        day_code:           { type: integer, minimum: 0, maximum: 9999, description: "1 = semaine, 2 = Chabbat, 6 à 36 = jours particuliers (codes de l'ancien service, voir DayTypes.kt)" }
+        service:            { type: string, minLength: 1, maxLength: 200, description: "Nom affiché" }
+        is_class:           { type: boolean, description: "Cours et non office" }
+        minyanim:           { type: array, minItems: 1, maxItems: 20, items: { $ref: '#/components/schemas/PrayerTime' } }
+        rounding:           { type: string, enum: [none, closest, up, down], description: "Arrondi à 5 minutes des horaires relatifs" }
+        reference_day:      { type: integer, minimum: 0, maximum: 6, nullable: true, description: "0 = dimanche … 6 = Chabbat : jour de la semaine dont on prend le zman ; null = le jour même" }
+        valid_from:         { type: string, nullable: true, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        valid_to:           { type: string, nullable: true, pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "Compris" }
+        rosh_chodesh_only:  { type: boolean }
+        eve:                { type: boolean, nullable: true, description: "L'office a lieu la veille (vendredi pour Chabbat). null = deviné d'après le nom" }
+        weekdays:           { type: array, nullable: true, maxItems: 7, items: { type: integer, minimum: 0, maximum: 6 }, description: "Seulement ces jours, 0 = dimanche ; null ou vide = tous. Pour day_code 1, 9, 14 et 17" }
+        period:             { type: string, nullable: true, enum: [ten_days, selichot_sephardi, selichot_ashkenazi, null], description: "Seulement pendant les dix jours de pénitence, ou les Selihot" }
+        reference_week:     { type: string, nullable: true, enum: [earliest, latest, null], description: "Le zman le plus tôt ou le plus tard de la semaine, au lieu de reference_day. Pour day_code 1, 9, 14 et 17, comme reference_day" }
+        description:        { type: string, maxLength: 200, description: "Précision affichée sous le nom, par exemple le lieu" }
+        teacher:            { type: string, maxLength: 200, description: "Qui donne le cours, affiché sous le nom" }
+        length_min:         { type: integer, nullable: true, minimum: 1, maximum: 600, description: "Durée, affichée sous le nom" }
+        days_before:        { type: integer, nullable: true, minimum: 1, maximum: 10, description: "Jours particuliers : afficher les horaires tant de jours avant ; null = 5" }
+        hidden:             { type: boolean, description: "Gardé mais pas affiché sur le tableau" }
+        hebrew_from:        { type: string, nullable: true, description: "Période hébraïque, à la place de valid_from et valid_to (400 si les deux). « Elul-1 » tous les ans, ou « 5787-Elul-1 ». Le jour commence au coucher du soleil de la veille. hebrew_from et hebrew_to vont ensemble, tous deux avec ou sans année" }
+        hebrew_to:          { type: string, nullable: true, description: "Compris" }
+
+    PrayerList:
+      type: object
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Prayer' } }
+        total: { type: integer }
+
+    PrayerReorderInput:
+      type: object
+      required: [ids]
+      properties:
+        ids: { type: array, items: { type: integer, format: int64 } }
+
+    HebrewDeathDate:
+      type: object
+      required: [year, month, day]
+      properties:
+        year:  { type: integer, minimum: 5000, maximum: 6999 }
+        month: { type: integer, minimum: 1, maximum: 13, description: "1 = Nissan … 7 = Tichri … 12 = Adar (ou Adar I), 13 = Adar II" }
+        day:   { type: integer, minimum: 1, maximum: 30 }
+
+    Hazkara:
+      type: object
+      required: [id, created_at, hebrew_label, next_date, name, male, parents, death, adar_rule, always_shown]
+      properties:
+        id:             { type: integer, format: int64 }
+        created_at:     { type: string, format: date-time }
+        hebrew_label:   { type: string, description: "Date de décès en toutes lettres (calculé)" }
+        next_date:      { type: string, description: "Prochaine hazkara, date civile du jour (calculé) ; elle commence la veille au soir" }
+        name:           { type: string, minLength: 1, maxLength: 200 }
+        male:           { type: boolean }
+        parents:        { type: string, maxLength: 200 }
+        death:          { $ref: '#/components/schemas/HebrewDeathDate' }
+        adar_rule:      { type: string, enum: [first, second, both], description: "Décès en Adar d'une année simple : Adar I, Adar II ou les deux, les années de 13 mois" }
+        always_shown:   { type: boolean, description: "Repris de l'ancien service ; sans effet à l'écran pour l'instant" }
+
+    HazkaraInput:
+      type: object
+      required: [name, male, parents, death, adar_rule, always_shown]
+      properties:
+        name:           { type: string, minLength: 1, maxLength: 200 }
+        male:           { type: boolean }
+        parents:        { type: string, maxLength: 200 }
+        death:          { $ref: '#/components/schemas/HebrewDeathDate' }
+        adar_rule:      { type: string, enum: [first, second, both], description: "Décès en Adar d'une année simple : Adar I, Adar II ou les deux, les années de 13 mois" }
+        always_shown:   { type: boolean, description: "Repris de l'ancien service ; sans effet à l'écran pour l'instant" }
+
+    HazkaraList:
+      type: object
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Hazkara' } }
+        total: { type: integer }
+
+    ShabbatStateResponse:
+      type: object
+      required: [state]
+      properties:
+        state:
+          type: string
+          enum: [normal, pre, active, motzaei]
+        candle_lighting:
+          type: string
+          format: date-time
+          nullable: true
+        havdalah:
+          type: string
+          format: date-time
+          nullable: true

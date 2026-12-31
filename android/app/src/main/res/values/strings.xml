@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Le projet est dédié à sa mémoire : ce texte ne se traduit pas. -->
+    <string name="dedication" translatable="false">לעילוי נשמת הילד נתן יוסף בן יהודית ולירון שמעוני</string>
+    <string name="app_name" translatable="false">OpenLuach</string>
+    <string name="settings">Settings</string>
+    <string name="name">Synagogue name</string>
+    <string name="city">City</string>
+    <string name="language">Display language</string>
+    <string name="candles">Candle lighting before sunset</string>
+    <string name="havdalah">End of Shabbat</string>
+    <string name="orientation">Screen</string>
+    <string name="horizontal">Horizontal</string>
+    <string name="vertical">Vertical</string>
+    <string name="minutes">%1$d min</string>
+    <string name="deg_8_5">Sun 8.5° below the horizon</string>
+    <string name="three_stars">Three medium stars (7.083°)</string>
+    <string name="min_72">72 minutes after sunset</string>
+    <string name="done">Done</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="choose_city">Which city is the synagogue in?</string>
+    <string name="clock_wrong">This device’s clock is wrong.\nTimes are hidden until it is corrected.\n\nPress OK to open the date and time settings.</string>
+    <string name="webview_old">Android System WebView is too old on this device (version %1$d, 61 needed). Update it and restart the app.</string>
+    <string name="server_failed">The board could not start: %1$s</string>
+    <string name="save_failed">The settings could not be saved.</string>
+    <string name="phone">Manage from your phone</string>
+    <string name="pair_title">Manage from your phone</string>
+    <string name="pair_steps">1. Connect the phone to the same Wi‑Fi as this TV.\n2. Open this address in its browser:</string>
+    <string name="pair_code">3. Type this code:</string>
+    <string name="pair_left">New code in %1$d s</string>
+    <string name="pair_done">Device connected: %1$s</string>
+    <string name="pair_exhausted">Too many wrong codes. Press “New code”.</string>
+    <string name="pair_offline">This TV is not connected to a local network.</string>
+    <string name="pair_failed">The admin site could not start. Restart the app.</string>
+    <string name="pair_new">New code</string>
+    <string name="pair_forget">Disconnect all devices (%1$d)</string>
+    <string name="pair_forgotten">All devices are disconnected.</string>
+    <string name="autostart">Open when the box starts</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="autostart_blocked">needs permission</string>
+    <string name="autostart_offer">After a power cut, OpenLuach can open by itself.\n\nAndroid asks for a permission first: on the next page, choose OpenLuach and allow “Display over other apps”.\n\nOpenLuach only uses it to open at startup.</string>
+    <string name="autostart_allow">Open that page</string>
+    <string name="autostart_later">Later</string>
+    <string name="autostart_restart">Permission given.\n\nNow restart the box once from its own menu, without unplugging it: Android then saves the permission, and you will see OpenLuach open by itself.</string>
+    <string name="autostart_no_page">This box has no page for this permission. It can be given from a computer: see the OpenLuach guide (README).</string>
+</resources>

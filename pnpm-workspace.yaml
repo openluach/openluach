@@ -1,0 +1,9 @@
+packages:
+  - "web/admin"
+  - "web/display"
+  - "web/shared"
+  - "tests/e2e"
+allowBuilds:
+  esbuild: true
+onlyBuiltDependencies:
+  - esbuild

@@ -1,0 +1,87 @@
+{
+  "header": {
+    "today_label": "Today",
+    "civil_date_format": "long"
+  },
+  "zmanim": {
+    "title": "Halachic Times",
+    "alot_hashachar": "Alot Hashachar",
+    "misheyakir": "Misheyakir",
+    "sunrise": "Sunrise (Netz)",
+    "sof_zman_shma_gra": "Sof Zman Shma (GRA)",
+    "sof_zman_shma_mga": "Sof Zman Shma (MGA)",
+    "sof_zman_tfila_gra": "Sof Zman Tefila (GRA)",
+    "sof_zman_tfila_mga": "Sof Zman Tefila (MGA)",
+    "chatzot": "Chatzot",
+    "mincha_gedola": "Mincha Gedola",
+    "mincha_ketana": "Mincha Ketana",
+    "plag_mincha": "Plag haMincha",
+    "sunset": "Sunset (Shkia)",
+    "tset_3_stars": "Nightfall (3 Stars)",
+    "tset_72": "Nightfall 72 min",
+    "candle_lighting": "Candle Lighting"
+  },
+  "tfilot": {
+    "title": "Services",
+    "shacharit": "Shacharit",
+    "mincha": "Mincha",
+    "arvit": "Arvit",
+    "mussaf": "Mussaf",
+    "selichot": "Selichot"
+  },
+  "screens": {
+    "announcements_title": "Announcements",
+    "events_title": "Events",
+    "sponsors_title": "Sponsor of the Day",
+    "classes_title": "Torah Classes",
+    "class_today": "Today",
+    "halakha_title": "Daily Halacha",
+    "azkarot_title": "Azkarot",
+    "hiloulot_title": "Hiloulot",
+    "no_content": "No content for today",
+    "priority": { "important": "Important", "urgent": "Urgent" }
+  },
+  "shabbat": {
+    "before": "Candle lighting in {{minutes}} min",
+    "ongoing": "Shabbat Shalom",
+    "countdown": "Candle lighting in",
+    "heading": "Shabbat Shalom",
+    "candle": "Candle lighting",
+    "havdalah": "Havdalah"
+  },
+  "shul": {
+    "weekday": "Weekday prayers",
+    "shabbat": "Shabbat prayers",
+    "day_times": "Times of the day",
+    "next": {
+      "title": "Next service",
+      "now": "Now",
+      "minutes": "in {{minutes}} min",
+      "hours": "in {{hours}} h {{minutes}}",
+      "hours_only": "in {{hours}} h",
+      "tomorrow": "tomorrow"
+    },
+    "countdown": { "arrived": "Netz is now", "passed": "The time has passed", "at": "At" },
+    "minyan": "Minyan",
+    "daf": "Daf Yomi:",
+    "yerushalmi": "Yerushalmi:",
+    "bless_a": "May their souls",
+    "bless_b": "be bound in life",
+    "son_of": "Son of",
+    "daughter_of": "Daughter of",
+    "z": {
+      "sunrise": "Sunrise",
+      "sunset": "Sunset",
+      "tset_3_stars": "Nightfall",
+      "alot_hashachar_72": "Dawn",
+      "misheyakir": "Tallit, tefillin",
+      "sof_zman_shma_mga": "Shema MA",
+      "sof_zman_shma_gra": "Shema Gra",
+      "sof_zman_tfila_gra": "Tefilla Gra",
+      "chatzot": "Chatzot",
+      "mincha_gedola": "Mincha gedola",
+      "mincha_ketana": "Mincha ketana",
+      "plag_mincha": "Plag"
+    }
+  }
+}

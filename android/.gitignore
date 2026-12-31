@@ -1,0 +1,12 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+*.apk
+*.jks
+*.keystore
+
+# Contenu local de la box (offices/hazkarot, données réelles) — jamais versionné
+board.ln.json
+*.ln.json
+site.json

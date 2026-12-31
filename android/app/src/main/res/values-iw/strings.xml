@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings">הגדרות</string>
+    <string name="name">שם בית הכנסת</string>
+    <string name="city">עיר</string>
+    <string name="language">שפת הלוח</string>
+    <string name="candles">הדלקת נרות לפני השקיעה</string>
+    <string name="havdalah">צאת השבת</string>
+    <string name="orientation">מסך</string>
+    <string name="horizontal">לרוחב</string>
+    <string name="vertical">לאורך</string>
+    <string name="minutes">%1$d דקות</string>
+    <string name="deg_8_5">השמש 8.5° מתחת לאופק</string>
+    <string name="three_stars">שלושה כוכבים בינוניים (7.083°)</string>
+    <string name="min_72">72 דקות אחרי השקיעה</string>
+    <string name="done">סיום</string>
+    <string name="save">שמירה</string>
+    <string name="cancel">ביטול</string>
+    <string name="choose_city">באיזו עיר נמצא בית הכנסת?</string>
+    <string name="clock_wrong">השעון במכשיר אינו נכון.\nהזמנים מוסתרים עד לתיקון.\n\nלחצו על OK לפתיחת הגדרות התאריך והשעה.</string>
+    <string name="webview_old">הרכיב Android System WebView במכשיר ישן מדי (גרסה %1$d, נדרשת 61). עדכנו אותו והפעילו מחדש.</string>
+    <string name="server_failed">הלוח לא הופעל: %1$s</string>
+    <string name="save_failed">ההגדרות לא נשמרו.</string>
+    <string name="phone">ניהול מהטלפון</string>
+    <string name="pair_title">ניהול מהטלפון</string>
+    <string name="pair_steps">1. חברו את הטלפון לאותה רשת Wi‑Fi כמו הטלוויזיה.\n2. פתחו את הכתובת הזו בדפדפן:</string>
+    <string name="pair_code">3. הקלידו את הקוד:</string>
+    <string name="pair_left">קוד חדש בעוד %1$d שניות</string>
+    <string name="pair_done">המכשיר מחובר: %1$s</string>
+    <string name="pair_exhausted">יותר מדי ניסיונות שגויים. לחצו על ״קוד חדש״.</string>
+    <string name="pair_offline">הטלוויזיה אינה מחוברת לרשת מקומית.</string>
+    <string name="pair_failed">מערכת הניהול לא הצליחה לעלות. הפעילו מחדש את האפליקציה.</string>
+    <string name="pair_new">קוד חדש</string>
+    <string name="pair_forget">ניתוק כל המכשירים (%1$d)</string>
+    <string name="pair_forgotten">כל המכשירים נותקו.</string>
+    <string name="autostart">פתיחה עם הפעלת המכשיר</string>
+    <string name="yes">כן</string>
+    <string name="no">לא</string>
+    <string name="autostart_blocked">נדרש אישור</string>
+    <string name="autostart_offer">אחרי הפסקת חשמל, OpenLuach יכולה להיפתח לבד.\n\nאנדרואיד מבקשת קודם הרשאה: בדף הבא בחרו ב‑OpenLuach ואשרו ״הצגה מעל אפליקציות אחרות״.\n\nOpenLuach משתמשת בה רק כדי להיפתח עם ההפעלה.</string>
+    <string name="autostart_allow">פתיחת הדף</string>
+    <string name="autostart_later">אחר כך</string>
+    <string name="autostart_restart">ההרשאה ניתנה.\n\nעכשיו הפעילו מחדש את המכשיר פעם אחת מהתפריט שלו, בלי לנתק אותו מהחשמל: כך אנדרואיד שומרת את ההרשאה, ותראו את OpenLuach נפתחת לבד.</string>
+    <string name="autostart_no_page">במכשיר הזה אין דף להרשאה הזו. אפשר לתת אותה ממחשב: ראו במדריך של OpenLuach ‏(README).</string>
+</resources>

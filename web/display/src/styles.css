@@ -1,0 +1,361 @@
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/noto-sans-hebrew/400.css";
+@import "@fontsource/noto-sans-hebrew/700.css";
+@import "@fontsource/frank-ruhl-libre/400.css";
+@import "@fontsource/frank-ruhl-libre/700.css";
+@import "@fontsource/suez-one/hebrew-400.css";
+@import "@fontsource/rubik/hebrew-500.css";
+@import "@fontsource/rubik/latin-500.css";
+@import "@fontsource/rubik/hebrew-800.css";
+@import "@fontsource/rubik/latin-800.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0b1220;
+  --bg-image: none;
+  --fg: #eef2f8;
+  --muted: #9fb0c8;
+  --border: rgba(255,255,255,0.10);
+  --accent: #6cb6ff;
+}
+
+html, body, #root { width: 100vw; height: 100vh; margin: 0; padding: 0; }
+body { background-color: var(--bg); color: var(--fg); font-family: 'Inter', 'Noto Sans Hebrew', system-ui, sans-serif; }
+
+.display-stage {
+  background-color: var(--bg);
+  background-image: var(--bg-image);
+  background-size: cover;
+  background-position: center;
+  color: var(--fg);
+}
+
+/* ---- Gabarit synagogue ---- */
+.shul-board {
+  height: 100%; display: grid; grid-template-rows: 196px minmax(0, 1fr); padding: 0 28px;
+  font-family: 'Rubik', 'Noto Sans Hebrew', sans-serif; font-weight: 500;
+}
+[data-theme="legacy"] .shul-board { padding: 70px 146px 0; grid-template-rows: 186px minmax(0, 1fr); }
+.display { font-family: var(--font-display); font-weight: var(--display-weight); line-height: 1.15; }
+.num { font-family: 'Rubik', sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.shul-header { display: grid; grid-template-columns: 1fr 640px 1fr; }
+.shul-side { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-width: 0; }
+.shul-side > * + * { margin-top: 4px; }
+.shul-name.with-logo { display: flex; align-items: center; justify-content: center; max-width: 100%; }
+.shul-logo { flex: none; width: auto; height: auto; max-width: 150px; max-height: 128px; margin-inline-end: 20px; }
+.shul-side .dedication { margin-top: 6px; font-size: 18px; line-height: 1.2; opacity: 0.75; white-space: nowrap; }
+.shul-study { font-size: 31px; line-height: 1.2; }
+.shul-study.minor { font-size: 25px; opacity: 0.85; }
+.shul-clock { position: relative; display: flex; align-items: center; justify-content: center; padding-bottom: 14px; }
+.shul-clock svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.shul-clock span { position: relative; font-family: 'Rubik', sans-serif; font-weight: 800; color: var(--clock); }
+
+.shul-body { display: grid; grid-gap: 20px; padding-top: 16px; min-height: 0; }
+.panel { background: var(--panel); border: 2px solid var(--border); border-radius: 14px; overflow: hidden; min-height: 0; }
+.panel-title { background: var(--title-bg); color: var(--title-fg); text-align: center; font-size: 40px; padding: 10px 12px 12px; }
+
+.prayers { height: 100%; display: flex; flex-direction: column; }
+.prayer-groups { flex: 1; min-height: 0; display: flex; }
+.prayer-rows { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 6px 22px; }
+.prayer-row { flex: 1 1 0; max-height: 104px; display: flex; align-items: center; justify-content: space-between; line-height: 1.1; }
+.prayer-row > :first-child { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+.prayer-row + .prayer-row:not(.minyan) { border-top: 1.5px solid var(--border); }
+.prayer-row.minyan { font-size: 0.86em; max-height: 64px; }
+.prayer-note { display: block; font-size: 0.55em; line-height: 1.2; opacity: 0.8; }
+
+/* ---- Cours ---- */
+.classes { height: 100%; display: flex; flex-direction: column; }
+.classes .panel-title { position: relative; }
+.classes-page { font-size: 0.55em; opacity: 0.8; margin-inline-start: 16px; }
+.class-rows { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4px 24px; }
+.class-row { flex: 1 1 0; min-height: 0; max-height: 150px; display: flex; align-items: center; justify-content: space-between; line-height: 1.15; }
+.class-row + .class-row { border-top: 1.5px solid var(--border); }
+.class-text { min-width: 0; display: flex; flex-direction: column; margin-inline-end: 16px; }
+.class-name { font-size: 36px; overflow-wrap: anywhere; word-break: break-word; }
+.class-note, .class-days { font-size: 24px; opacity: 0.85; }
+.class-row.today .class-days { font-weight: 800; opacity: 1; }
+.class-times { font-size: 44px; display: flex; flex-direction: column; flex: none; line-height: 1.1; }
+.class-times > span + span { font-size: 0.8em; }
+.shul-zone .class-name { font-size: 32px; }
+.shul-full .class-rows { padding: 10px 90px; }
+.shul-full .class-row { max-height: 210px; }
+.shul-full .class-name { font-size: 62px; }
+.shul-full .class-note, .shul-full .class-days { font-size: 38px; }
+.shul-full .class-times { font-size: 80px; }
+.shul-full .class-row > .class-text { flex: 1 1 0; }
+.shul-full .class-row > .class-days { flex: 0 0 32%; font-size: 42px; margin-inline-end: 40px; }
+
+.shul-center { display: grid; grid-gap: 16px; min-height: 0; }
+.shul-main { position: relative; min-height: 0; }
+.shul-frame { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) 104px; }
+[data-theme="legacy"] .shul-frame { grid-template-rows: minmax(0, 1fr) 96px; }
+.shul-frame.no-bottom, [data-theme="legacy"] .shul-frame.no-bottom { grid-template-rows: minmax(0, 1fr); padding-bottom: 28px; }
+.shul-stack { display: grid; grid-gap: 16px; min-height: 0; }
+.shul-stack.full { padding-top: 16px; }
+
+/* ---- Prochain office ---- */
+.shul-board { --band: 100px; }
+.next-service { display: flex; align-items: center; justify-content: space-between; padding: 0 26px; border-radius: 14px; background: var(--title-bg); color: var(--title-fg); min-width: 0; overflow: hidden; }
+.next-name { display: flex; flex-direction: column; min-width: 0; font-size: 38px; line-height: 1.12; }
+.next-name > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.next-label { font-size: 22px; opacity: 0.85; }
+.next-time { font-size: 70px; line-height: 1; margin: 0 20px; }
+.next-wait { font-size: 32px; font-weight: 800; white-space: nowrap; }
+/* --title-ink est toujours opaque : --title-bg est transparent dans les thèmes sombres. */
+.next-service.soon .next-wait { background: var(--title-fg); color: var(--title-ink); border-radius: 999px; padding: 4px 22px; }
+.shul-stack.full .next-name, .shul-vertical .next-name { font-size: 48px; }
+.next-name .display.long { font-size: 34px; line-height: 1.1; white-space: normal; }
+.shul-stack.full .next-label, .shul-vertical .next-label { font-size: 27px; }
+.shul-stack.full .next-time, .shul-vertical .next-time { font-size: 86px; }
+.shul-stack.full .next-wait, .shul-vertical .next-wait { font-size: 46px; }
+.shul-board.shul-vertical, .shul-stack.full { --band: 124px; }
+.prayer-row.next { background: var(--title-bg); color: var(--title-fg); border-radius: 10px; margin: 0 -14px; padding: 0 14px; }
+
+/* ---- Passage d'un écran à l'autre ---- */
+.fade-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.fade-layer.entering { animation: fade-in 600ms ease-in-out; }
+.fade-layer.leaving { opacity: 0; animation: fade-out 600ms ease-in-out; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+/* Dans un panneau, la nouvelle fiche est opaque : elle recouvre l'ancienne, qui ne pâlit pas. */
+.panel .fade-layer { background: var(--panel-solid); }
+.panel .fade-layer.leaving { opacity: 1; animation: none; }
+
+.shul-slot { position: relative; display: flex; flex-direction: column; }
+.shul-slot > .h-full, .shul-slides { flex: 1; min-height: 0; }
+.shul-slides { position: relative; }
+.countdown { position: absolute; top: 9px; left: 10px; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; }
+.countdown svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.countdown .num { position: relative; font-size: 23px; line-height: 1; color: var(--clock); }
+
+.day-times { height: 100%; display: flex; flex-direction: column; }
+.day-times-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; padding: 10px 18px; }
+.day-times-grid > div { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.day-times-grid .time-label { font-size: 28px; }
+.day-times-grid .num { font-size: 46px; line-height: 1.15; color: var(--clock); }
+.shul-zone .day-times-grid { grid-template-columns: 1fr; padding: 4px 22px; }
+.shul-zone .day-times-grid > div { flex-direction: row; justify-content: space-between; }
+.shul-zone .day-times-grid > div + div { border-top: 1.5px solid var(--border); }
+.shul-zone .day-times-grid .time-label { font-size: 29px; }
+.shul-zone .day-times-grid .num { font-size: 33px; }
+.holy-title { font-size: 68px; }
+.holy-times li { font-size: 40px; }
+
+.notice { height: 100%; display: flex; flex-direction: column; }
+.notice-main { flex: 1; min-height: 0; display: flex; }
+.notice-main .notice-content { min-width: 0; }
+.with-image .notice-image { width: 50%; height: 100%; padding: 16px; }
+.shul-vertical .with-image, .shul-zone .with-image { flex-direction: column; }
+.shul-vertical .with-image .notice-image, .shul-zone .with-image .notice-image { width: 100%; height: 55%; padding-bottom: 0; }
+.notice-image { display: block; object-fit: contain; flex: none; }
+.notice-poster .notice-image { width: 100%; height: 100%; }
+.notice-page { font-size: 0.6em; margin-inline-start: 18px; opacity: 0.8; }
+.notice-content { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px 36px 24px; }
+.notice-content > * + * { margin-top: 16px; }
+.notice-badge { background: #b3261e; color: #fff; font-size: 26px; font-weight: 800; border-radius: 8px; padding: 2px 20px; }
+.notice-title { font-size: 54px; line-height: 1.15; overflow-wrap: anywhere; word-break: break-word; }
+.notice-detail { font-size: 32px; color: var(--clock); font-weight: 800; }
+.notice-footer { font-size: 26px; opacity: 0.8; }
+.fit-text { flex: 0 1 auto; min-height: 0; max-width: 100%; overflow: hidden; line-height: 1.35; white-space: pre-wrap; word-break: break-word; }
+
+.alert-slot { flex: none; height: 68px; }
+.alert-ribbon { height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 20px; color: #fff; font-size: 29px; font-weight: 800; line-height: 1.1; }
+.alert-ribbon.info { background: #1f5fae; }
+.alert-ribbon.warning { background: #a34a00; }
+/* Avec un bandeau, la veilleuse cède sa place aux noms. */
+.shul-board .alert-slot + .shul-slides .lamp { display: none; }
+.alert-slot + .shul-slides .memorial-head { min-height: 56px; font-size: 27px; }
+.alert-slot + .shul-slides .memorial-wall { padding-top: 6px; padding-bottom: 12px; }
+.key-times { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; }
+.key-times > div { display: flex; flex-direction: column; align-items: center; }
+.key-times > div + div { border-inline-start: 2px solid var(--border); }
+.key-times .time-label { font-size: 26px; }
+.key-times .num { font-size: 50px; line-height: 1.1; color: var(--clock); }
+
+.day-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: center; }
+.fade-layer > .day-strip { height: 100%; }
+[data-theme="starry_night"] .fade-layer > .day-strip { height: calc(100% - 12px); }
+.day-strip > div { display: flex; flex-direction: column; align-items: center; white-space: nowrap; }
+.day-strip .time-label { font-size: 23px; }
+.day-strip .num { font-size: 31px; line-height: 1.15; }
+.day-strip .holy-strip-title { font-size: 40px; }
+.day-strip.holy-strip .time-label { font-size: 26px; }
+.day-strip.holy-strip .num { font-size: 40px; }
+[data-theme="starry_night"] .day-strip { margin: 12px -28px 0; padding: 0 28px; background: rgba(6, 14, 40, 0.82); }
+
+.memorial-wall { height: 100%; display: flex; flex-direction: column; padding: 14px 20px 18px; }
+.memorial-head { display: flex; align-items: center; justify-content: center; font-size: 34px; min-height: 70px; padding: 0 44px; }
+.memorial-head span { flex: 1; text-align: center; position: relative; z-index: 1; }
+.lamp { display: none; }
+.plaques { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; grid-gap: 14px; }
+.plaque { display: flex; align-items: center; justify-content: center; text-align: center; background: var(--plaque); border-radius: 10px; border-bottom: 5px solid var(--title-bg); padding: 4px 8px; min-width: 0; }
+.plaque.wide { grid-column: 1 / -1; }
+.candle { width: 30px; height: 80px; flex: none; margin-inline-end: 10px; }
+.plaque-name { font-size: 31px; }
+.plaque.wide .plaque-name { font-size: 40px; }
+.plaque.wide .candle { margin-inline-end: 26px; }
+.plaque-parents { font-size: 21px; line-height: 1.25; }
+.plaque-date { font-size: 23px; line-height: 1.3; }
+
+/* Thèmes chauds : fond parchemin et veilleuse entre les deux moitiés du verset. */
+[data-theme="legacy"] .memorial-wall,
+[data-theme="warm_classic"] .memorial-wall,
+[data-theme="jerusalem"] .memorial-wall { background: #fcedc6; color: #2a1c0d; }
+[data-theme="legacy"] .lamp,
+[data-theme="warm_classic"] .lamp,
+[data-theme="jerusalem"] .lamp { display: block; width: 224px; height: 120px; margin: 0 -34px; background: url("./assets/backgrounds/lamp.jpg") center / cover; -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent); mask-image: radial-gradient(closest-side, #000 62%, transparent); }
+[data-theme="legacy"] .plaque,
+[data-theme="warm_classic"] .plaque,
+[data-theme="jerusalem"] .plaque { box-shadow: 0 0 0 1.5px var(--border), 0 5px 10px rgba(90, 60, 15, 0.22); }
+.shul-board .plaque.today { box-shadow: 0 0 0 5px var(--accent); }
+
+/* ---- Panneaux de côté, plus étroits que le centre ---- */
+.shul-zone .notice-content { padding: 16px 20px; }
+.shul-zone .notice-title { font-size: 42px; }
+.shul-zone .memorial-wall { padding: 10px 12px 12px; }
+.shul-zone .memorial-head { min-height: 84px; font-size: 26px; padding: 0; }
+.shul-board .shul-zone .lamp { display: none; }
+.shul-zone .plaque-name { font-size: 29px; }
+
+/* ---- Plein écran : les mêmes fiches, agrandies pour le fond de la salle ---- */
+.shul-full .panel-title { font-size: 60px; padding: 12px 90px 16px; }
+.shul-full .countdown { width: 72px; height: 72px; }
+.shul-full .countdown .num { font-size: 32px; }
+.shul-full .prayer-rows { padding: 10px 56px; }
+.shul-full .prayer-rows + .prayer-rows { border-inline-start: 2px solid var(--border); }
+.shul-full .prayer-row { max-height: 150px; }
+.shul-full .prayer-row.minyan { max-height: 110px; }
+.shul-full .prayers.tall .prayer-row { max-height: 210px; }
+.shul-full .prayers.tall .prayer-row.minyan { max-height: 150px; }
+.shul-full .day-times-grid { grid-template-columns: repeat(4, 1fr); padding: 20px 30px; }
+.shul-full .day-times-grid .time-label { font-size: 42px; }
+.shul-full .day-times-grid .num { font-size: 82px; }
+.shul-full .holy-times { width: 100%; max-width: 1500px; margin: 0 auto; }
+.shul-full .holy-title { font-size: 110px; text-align: center; }
+.shul-full .holy-times li { font-size: 68px; }
+.shul-full .notice-content { padding: 30px 90px 40px; }
+.shul-full .notice-badge { font-size: 40px; }
+.shul-full .notice-title { font-size: 96px; }
+.shul-full .notice-detail { font-size: 54px; }
+.shul-full .notice-footer { font-size: 40px; }
+.shul-full .memorial-head { font-size: 50px; min-height: 100px; }
+.shul-full .plaques { grid-gap: 20px; }
+.shul-full .plaque-name, .shul-full .plaque.wide .plaque-name { font-size: 46px; }
+.shul-full .plaque-parents { font-size: 31px; }
+.shul-full .plaque-date { font-size: 34px; }
+.shul-full .candle { width: 45px; height: 120px; margin-inline-end: 20px; }
+
+/* ---- Compte à rebours : netz, Chema ---- */
+.zman-countdown { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px 40px; }
+.zc-title { font-size: 54px; }
+.zc-opinion { font-size: 32px; opacity: 0.85; }
+.zc-left { font-size: 150px; line-height: 1.1; color: var(--clock); }
+.zc-left.done { font-size: 72px; line-height: 1.4; }
+.zc-bar { width: 70%; height: 14px; border-radius: 7px; background: var(--border); overflow: hidden; direction: ltr; }
+.zc-bar > div { height: 100%; border-radius: 7px; background: var(--clock); transition: width 1s linear; }
+.passed .zc-bar { display: none; }
+.zc-sun { height: 110px; margin-top: 6px; }
+.zc-sun circle { transition: cy 1s linear; }
+.zc-at { font-size: 38px; margin-top: 12px; }
+.shul-full .zc-title { font-size: 100px; }
+.shul-full .zc-opinion { font-size: 54px; }
+.shul-full .zc-left { font-size: 270px; line-height: 1; }
+.shul-full .zc-left.done { font-size: 130px; line-height: 1.5; }
+.shul-full .zc-bar { height: 22px; border-radius: 11px; margin-top: 12px; }
+.shul-full .zc-sun { height: 190px; }
+.shul-full .zc-at { font-size: 64px; margin-top: 18px; }
+
+/* ---- Omer et Hanouka ---- */
+/* Une ligne de plus dans l'en-tête : les deux suivantes se serrent. */
+.shul-omer { font-size: 28px; line-height: 1.2; white-space: nowrap; }
+[data-theme="legacy"] .shul-omer { font-size: 24px; }
+.shul-omer ~ .shul-study { font-size: 25px; line-height: 1.2; }
+.evening { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px 40px; }
+.ev-title { font-size: 46px; line-height: 1.2; }
+.ev-count { font-size: 130px; line-height: 1.05; color: var(--clock); }
+.ev-blessing { font-size: 25px; line-height: 1.35; opacity: 0.9; }
+.ev-text { font-size: 38px; line-height: 1.3; margin-top: 10px; }
+.ev-note { font-size: 24px; margin-top: 6px; opacity: 0.8; }
+.ev-menorah { height: 190px; max-width: 100%; margin: 6px 0 12px; }
+.shul-full .ev-title { font-size: 84px; }
+.shul-full .ev-count { font-size: 250px; line-height: 1; }
+.shul-full .ev-blessing { font-size: 46px; line-height: 1.4; }
+.shul-full .ev-text { font-size: 66px; margin-top: 18px; }
+.shul-full .ev-note { font-size: 42px; margin-top: 12px; }
+.shul-full .ev-menorah { height: 380px; margin: 14px 0 26px; }
+
+/* ---- Vertical ---- */
+.shul-board.shul-vertical { grid-template-rows: 350px minmax(0, 1fr); grid-gap: 18px; padding: 0 28px; }
+.shul-board.shul-vertical .shul-frame { grid-template-rows: minmax(0, 1fr) 186px; grid-gap: 18px; }
+.shul-board.shul-vertical .shul-frame.no-bottom { grid-template-rows: minmax(0, 1fr); }
+.shul-vertical .shul-stack { grid-gap: 18px; }
+.shul-vertical .shul-stack.full { padding-top: 0; }
+.shul-vertical .shul-full .day-times-grid { grid-template-columns: 1fr 1fr; }
+.shul-vertical .shul-header { grid-template-columns: 1fr 1fr; grid-template-rows: 196px 1fr; }
+.shul-vertical .shul-clock { grid-row: 1; grid-column: 1 / -1; width: 640px; justify-self: center; }
+.shul-vertical .shul-side { grid-row: 2; }
+.shul-prayers { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-gap: 20px; min-height: 0; }
+.shul-vertical .day-strip { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; }
+.shul-vertical .day-strip > * { width: 20%; }
+.shul-vertical .holy-strip > * { width: auto; min-width: 30%; }
+.shul-vertical .shul-zone:only-child .day-times-grid { grid-template-columns: 1fr 1fr; grid-column-gap: 60px; }
+.shul-vertical .shul-zone:only-child .day-times-grid > div:nth-child(2) { border-top: 0; }
+/* Les colonnes de marbre seraient coupées : on ne garde que la pierre. */
+.display-stage[data-orientation="vertical"] { background-position: center 60%; }
+[data-theme="legacy"] [data-orientation="vertical"] { background-size: auto 140%; }
+
+/* ---- Chabbat : bougies à gauche en horizontal, en bas en vertical ---- */
+:root { --occasion-image: url("./assets/backgrounds/shabbat.jpg"); }
+[data-occasion="rosh_hashana"] { --occasion-image: url("./assets/backgrounds/rosh_hashana.jpg"); }
+[data-occasion="yom_kippur"] { --occasion-image: url("./assets/backgrounds/yom_kippur.jpg"); }
+[data-occasion="sukkot"] { --occasion-image: url("./assets/backgrounds/sukkot.jpg"); }
+[data-occasion="simchat_torah"] { --occasion-image: url("./assets/backgrounds/simchat_torah.jpg"); }
+[data-occasion="pesach"] { --occasion-image: url("./assets/backgrounds/pesach.jpg"); }
+[data-occasion="shavuot"] { --occasion-image: url("./assets/backgrounds/shavuot.jpg"); }
+[data-occasion="chanukah"] { --occasion-image: url("./assets/backgrounds/chanukah.jpg"); }
+[data-occasion="purim"] { --occasion-image: url("./assets/backgrounds/purim.jpg"); }
+[data-occasion="rosh_chodesh"] { --occasion-image: url("./assets/backgrounds/rosh_chodesh.jpg"); }
+[data-occasion="tisha_bav"] { --occasion-image: url("./assets/backgrounds/tisha_bav.jpg"); }
+
+.shabbat-view {
+  height: 100%; display: flex; align-items: center; justify-content: center; color: #fff;
+  background: #0a1830 var(--occasion-image) left center / cover;
+  font-family: 'Rubik', 'Noto Sans Hebrew', sans-serif; font-weight: 500; padding-left: 40%;
+}
+.shabbat-view .display { font-family: 'Suez One', 'Rubik', sans-serif; font-weight: 400; }
+.shabbat-text { text-align: center; }
+.shabbat-heading { font-size: 136px; color: #f6dc9c; }
+.shabbat-title { font-size: 72px; margin-top: 14px; }
+.shabbat-times { margin-top: 48px; border-top: 2px solid rgba(246, 220, 156, 0.45); padding-top: 28px; }
+.shabbat-times > div { display: flex; justify-content: space-between; align-items: baseline; font-size: 50px; line-height: 1.5; }
+.shabbat-times .num { font-size: 66px; margin-inline-start: 70px; }
+[data-orientation="vertical"] .shabbat-view {
+  align-items: flex-start; padding: 220px 40px 0;
+  background: linear-gradient(180deg, #0c1f3d 0%, #0c1f3d 42%, rgba(12, 31, 61, 0) 62%), var(--occasion-image) left bottom / auto 1150px no-repeat #0c1f3d;
+}
+[data-orientation="vertical"] .shabbat-heading { font-size: 122px; }
+
+/* ---- Fiche du jour, dans le panneau central ---- */
+.occasion { height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 24px 0 53%; color: #fff; background: #020a26 var(--occasion-image) left center / cover; }
+.occasion-greeting { font-size: 62px; line-height: 1.15; color: #f6dc9c; }
+.occasion-title { font-size: 34px; line-height: 1.25; margin-top: 16px; }
+[data-orientation="vertical"] .occasion { padding-left: 40%; }
+[data-orientation="vertical"] .occasion-greeting { font-size: 84px; }
+[data-theme="legacy"] [data-orientation="horizontal"] .occasion { padding: 0 18px 0 57%; }
+[data-theme="legacy"] [data-orientation="horizontal"] .occasion-greeting { font-size: 50px; }
+[data-theme="legacy"] [data-orientation="horizontal"] .occasion-title { font-size: 30px; }
+
+/* En plein écran, la fiche a la place d'un vrai écran de fête. */
+.shul-board .shul-full .occasion { padding: 0 60px 0 48%; }
+.shul-board .shul-full .occasion-greeting { font-size: 130px; }
+.shul-board .shul-full .occasion-title { font-size: 66px; }
+.shul-vertical .shul-full .occasion {
+  align-items: flex-start; padding: 130px 40px 0;
+  background: linear-gradient(180deg, #020a26 0%, #020a26 40%, rgba(2, 10, 38, 0) 60%), var(--occasion-image) left bottom / auto 960px no-repeat #020a26;
+}

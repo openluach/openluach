@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Web (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [admin, display]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @openluach/${{ matrix.app }} lint
+      - run: pnpm --filter @openluach/${{ matrix.app }} test
+      - run: pnpm --filter @openluach/${{ matrix.app }} build
+
+  board:
+    name: Board (Kotlin)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: openluach }
+      # Le moteur se place à côté du projet, comme sur un ordinateur.
+      - uses: actions/checkout@v4
+        with: { repository: openluach/jewcal, path: jewcal }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: gradle }
+      - run: ./gradlew :board:test
+        working-directory: openluach/android

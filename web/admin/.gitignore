@@ -1,0 +1,4 @@
+# tsc -b build artifacts (vite reads vite.config.ts directly)
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts

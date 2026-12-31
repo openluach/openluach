@@ -1,0 +1,45 @@
+# Build outputs
+dist/
+build/
+*.exe
+
+# Node
+node_modules/
+.pnp/
+.pnpm-store/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Local env
+.env
+.env.local
+*.local
+
+# Runtime data (when running locally for dev)
+/var/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# JS / pnpm
+node_modules/
+pnpm-debug.log
+.turbo/
+
+# Vite / dist
+web/admin/dist/
+web/*/dist/
+
+# Playwright
+test-results/
+playwright-report/
+playwright/.cache/
+tests/e2e/test-results/
+
+# TypeScript
+*.tsbuildinfo
