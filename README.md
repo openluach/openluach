@@ -15,7 +15,7 @@ OpenLuach turns a TV into your synagogue's board: prayer times, zmanim, shiurim,
 
 ## Status
 
-Version 0.1.0, under active development. It has been installed and tried on a real Android TV set (Android 14). The website [openluach.com](https://openluach.com/en/) is live. The ready-to-install app will be available on its [download page](https://openluach.com/en/download/); until then, you can build it yourself (see below).
+Version 0.1.0, under active development. The website [openluach.com](https://openluach.com/en/) is live. The ready-to-install app will be available on its [download page](https://openluach.com/en/download/); until then, you can build it yourself (see below).
 
 For halachic times, ask your rabbi which opinions to follow.
 

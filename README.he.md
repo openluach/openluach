@@ -17,7 +17,7 @@ OpenLuach הופך טלוויזיה ללוח של בית הכנסת: תפילו�
 
 ## מצב הפרויקט
 
-גרסה 0.1.0, בפיתוח פעיל. האפליקציה הותקנה ונוסתה על טלוויזיית Android TV אמיתית (Android 14). האתר [openluach.com](https://openluach.com/) באוויר. האפליקציה המוכנה להתקנה תופיע ב[דף ההורדה](https://openluach.com/download/); עד אז אפשר לבנות אותה לבד לפי ההוראות ב‑[README באנגלית](README.md#build-the-app).
+גרסה 0.1.0, בפיתוח פעיל. האתר [openluach.com](https://openluach.com/) באוויר. האפליקציה המוכנה להתקנה תופיע ב[דף ההורדה](https://openluach.com/download/); עד אז אפשר לבנות אותה לבד לפי ההוראות ב‑[README באנגלית](README.md#build-the-app).
 
 בעניין הזמנים, יש לשאול את הרב לפי אילו שיטות לנהוג.
 

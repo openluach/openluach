@@ -15,7 +15,7 @@ OpenLuach transforme une télé en tableau de synagogue : offices, horaires du j
 
 ## Où en est le projet
 
-Version 0.1.0, en développement actif. L'application a été installée et essayée sur une vraie télé Android TV (Android 14). Le site [openluach.com](https://openluach.com/fr/) est en ligne. L'application prête à installer sera proposée sur la [page Télécharger](https://openluach.com/fr/telecharger/) ; d'ici là, on peut la construire soi-même (voir plus bas).
+Version 0.1.0, en développement actif. Le site [openluach.com](https://openluach.com/fr/) est en ligne. L'application prête à installer sera proposée sur la [page Télécharger](https://openluach.com/fr/telecharger/) ; d'ici là, on peut la construire soi-même (voir plus bas).
 
 Pour les horaires, demandez à votre rav quels avis suivre.
 
