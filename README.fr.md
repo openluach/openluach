@@ -11,6 +11,7 @@ OpenLuach transforme une télé en tableau de synagogue : offices, horaires du j
 - **Sans internet.** Aucune connexion n'est nécessaire au quotidien.
 - **Géré depuis un téléphone.** Le boîtier ouvre sa propre page de gestion sur le Wi-Fi de la synagogue, avec un code affiché sur la télé.
 - **Sans compte, sans abonnement, sans publicité.** Les données restent sur le boîtier ; une sauvegarde complète tient dans un fichier.
+- **Accès par internet, si on le veut.** Éteint au départ. Une fois activé, on modifie le tableau de n'importe où ; tout est chiffré entre le téléphone et la télé, et [le relais](relay/README.md) ne garde rien.
 - **Se met à jour tout seul.** À un moment calme, jamais pendant Chabbat et les fêtes ni la veille ; puis le tableau se rouvre. On peut l'arrêter.
 - **En hébreu, français et anglais**, pour écran horizontal ou vertical.
 

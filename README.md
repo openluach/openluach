@@ -11,6 +11,7 @@ OpenLuach turns a TV into your synagogue's board: prayer times, zmanim, shiurim,
 - **Works offline.** No internet is needed for daily use.
 - **Managed from a phone.** The box serves its own admin page on the synagogue's Wi-Fi, opened with a code shown on the TV.
 - **No account, no subscription, no ads.** Your data stays on the box, and a full backup fits in one file.
+- **Internet access, if you want it.** Off by default. Once turned on, you can edit the board from anywhere; everything is encrypted between the phone and the TV, and [the relay](relay/README.md) keeps nothing.
 - **Updates itself.** At a quiet time, never on Shabbat, holidays or the day before; the board then reopens. It can be turned off.
 - **Hebrew, French and English**, for landscape and portrait screens.
 
