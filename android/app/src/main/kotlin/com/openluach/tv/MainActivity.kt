@@ -123,7 +123,7 @@ class MainActivity : Activity() {
             }
         }
         val board = BoardServer(site = store::site, assets = files, content = content::content, clock = time::now, media = box.media)
-        val remote = AdminServer(board, store, content, sessions, pairing, files, clock = time, backup = box.backup)
+        val remote = AdminServer(board, store, content, sessions, pairing, files, clock = time, backup = box.backup, internet = box.remote)
         server = board
         admin = remote
         SERVERS.execute {

@@ -90,6 +90,33 @@ paths:
         '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
 
+  /api/admin/internet:
+    get:
+      tags: [admin]
+      summary: "Accès par Internet (Wi-Fi seulement)"
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/InternetAccess' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    post:
+      tags: [admin]
+      summary: "Active ou arrête l'accès par Internet"
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [on], properties: { on: { type: boolean } } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/InternetAccess' } } } }
+        '400': { description: Bad request, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/admin/internet/link:
+    post:
+      tags: [admin]
+      summary: "Un lien, valable une fois et 5 minutes, qui associe un appareil par Internet"
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, required: [url], properties: { url: { type: string } } } } } }
+        '401': { description: Unauthorized, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '409': { description: internet_off, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
   /api/admin/cities:
     get:
       tags: [admin]
@@ -1072,6 +1099,13 @@ components:
       required: [code]
       properties:
         code: { type: string, minLength: 6, maxLength: 20, description: "Six chiffres ; espaces et tirets ignorés" }
+
+    InternetAccess:
+      type: object
+      required: [on, connected]
+      properties:
+        on:        { type: boolean }
+        connected: { type: boolean, description: "La box joint le relais en ce moment" }
 
     Device:
       type: object

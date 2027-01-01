@@ -25,11 +25,12 @@ fun main(args: Array<String>): Unit = runBlocking {
     val port = board.start(args.getOrElse(3) { "8090" }.toInt())
     val pairing = Pairing()
     val sessions = SessionStore(File(data, "sessions.json"))
-    val server = AdminServer(board, sites, contents, sessions, pairing, assets, clock = clock, backup = backup)
-    val admin = server.start()
     // L'accès par Internet, avec un relais d'essai : REMOTE_SITE=http://localhost:8791
-    System.getenv("REMOTE_SITE")?.let { site ->
-        val remote = RemoteAccess(File(data, "remote.json"), site, sessions).apply { target = server::remote; turnOn(); start(); showLink() }
+    val internet = System.getenv("REMOTE_SITE")?.let { RemoteAccess(File(data, "remote.json"), it, sessions) }
+    val server = AdminServer(board, sites, contents, sessions, pairing, assets, clock = clock, backup = backup, internet = internet)
+    val admin = server.start()
+    internet?.let { remote ->
+        remote.apply { target = server::remote; turnOn(); start(); showLink() }
         println("Accès par internet : ${(remote.link() as RemoteAccess.Link.Waiting).url}")
     }
     println("Tableau : http://127.0.0.1:$port/display/h")

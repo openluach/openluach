@@ -58,6 +58,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
@@ -80,6 +81,7 @@ class AdminServer(
     private val isLocal: (String) -> Boolean = LanAddress::isLocal,
     private val clock: BoxClock? = null,
     private val backup: Backup? = null,
+    private val internet: RemoteAccess? = null,
 ) {
     /** Un seul envoi à la fois : deux gros fichiers pourraient remplir la box. */
     private val uploading = AtomicBoolean()
@@ -272,6 +274,7 @@ class AdminServer(
         access()
         settings()
         backup?.let { backups(it) }
+        internet?.let { internet(it) }
         on(HttpMethod.Post, "/prayers/reorder") {
             val ids = (body()["ids"] as? JsonArray)?.map { (it as? JsonPrimitive)?.longOrNull ?: throw InvalidInput("ids : nombres attendus") }
                 ?: throw InvalidInput("ids : liste attendue")
@@ -305,6 +308,21 @@ class AdminServer(
             )
         }
         for (collection in Collection.all) crud(collection)
+    }
+
+    /** L'accès par Internet, réglé depuis le Wi-Fi seulement : [RemoteAccess.allowed] le refuse à un appareil lointain. */
+    private fun Route.internet(access: RemoteAccess) {
+        fun state() = buildJsonObject { put("on", access.on); put("connected", access.state == RemoteAccess.State.CONNECTED) }
+        on(HttpMethod.Get, "/internet") { json(state()) }
+        on(HttpMethod.Post, "/internet") {
+            val on = (body(limit = 256)["on"] as? JsonPrimitive)?.booleanOrNull ?: throw InvalidInput("on : vrai ou faux attendu")
+            disk { if (on) access.turnOn() else access.turnOff() }
+            json(state())
+        }
+        on(HttpMethod.Post, "/internet/link") {
+            val url = access.giveLink() ?: throw Refusal(HttpStatusCode.Conflict, "internet_off")
+            json(buildJsonObject { put("url", url) })
+        }
     }
 
     /** Tout le tableau en un fichier, et retour. Recevoir ne change rien : on montre d'abord ce que contient le fichier. */

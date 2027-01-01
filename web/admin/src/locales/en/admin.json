@@ -36,7 +36,8 @@
     "backup": "Backup",
     "about": "About",
     "devices": "Devices",
-    "layout": "Layout"
+    "layout": "Layout",
+    "internet": "Internet access"
   },
   "announcements": {
     "title": "Announcements",
@@ -268,7 +269,8 @@
     "backup_too_new": "This backup comes from a newer version. Update this box first.",
     "busy": "The box is already receiving a file. Wait a little, then try again.",
     "too_slow": "Sending takes too long. Move closer to the Wi-Fi, then try again.",
-    "changed_meanwhile": "Someone changed the board at the same moment: nothing was replaced. Start again."
+    "changed_meanwhile": "Someone changed the board at the same moment: nothing was replaced. Start again.",
+    "internet_off": "Internet access is turned off."
   },
   "dashboard": {
     "on_screen": "On screen now"
@@ -918,5 +920,18 @@
       "relay_busy": "The service is very busy. Try again in a moment.",
       "too_large": "This is too large for internet access."
     }
+  },
+  "internet": {
+    "title": "Internet access",
+    "intro": "Edit the board from anywhere, when the TV is connected to the internet. Everything is encrypted between your device and the TV.",
+    "turn_on": "Turn on",
+    "turn_off": "Turn off internet access",
+    "connected": "The TV is connected to openluach.com.",
+    "connecting": "Connecting to openluach.com… Check that the TV has internet.",
+    "this_device": "This device",
+    "this_help": "Opens openluach.com/tele/, where this device will be recognised. Keep that address in your bookmarks.",
+    "connect": "Connect this device",
+    "other_device": "Another phone",
+    "other_help": "On the TV: OK, then “Internet access”. Scan the QR code with that phone."
   }
 }

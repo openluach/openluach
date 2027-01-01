@@ -10,6 +10,7 @@ import logo from "@/assets/logo.svg";
 import { ClockWarning } from "@/components/ClockWarning";
 import { Dedication } from "@/components/Dedication";
 import { useSite } from "@/lib/site";
+import { REMOTE } from "@/lib/remote";
 import { ShabbatBanner } from "@/components/ShabbatBanner";
 
 interface NavItem { to: string; labelKey: string; end?: boolean }
@@ -32,6 +33,8 @@ const nav: NavItem[] = [
   { to: "/admin/site", labelKey: "nav.settings" },
   { to: "/admin/backup", labelKey: "nav.backup" },
   { to: "/admin/devices", labelKey: "nav.devices" },
+  // De loin, on y est déjà.
+  ...(REMOTE ? [] : [{ to: "/admin/internet", labelKey: "nav.internet" }]),
   { to: "/admin/about", labelKey: "nav.about" },
 ];
 

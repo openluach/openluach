@@ -36,6 +36,7 @@ class RemoteAccessTest {
     private val dir: File = Files.createTempDirectory("remote").toFile()
     private var nano = 0L
     private val sessions = SessionStore(File(dir, "sessions.json")) { Instant.parse("2026-12-30T09:00:00Z") }
+    private val pairing = Pairing()
     private val calls = mutableListOf<RemoteCall>()
     private var access = access()
     private val stops = mutableListOf<() -> Unit>()
@@ -186,7 +187,7 @@ class RemoteAccessTest {
         val sites = SiteStore(File(dir, "site.json")) { Site.of(Cities.byId("jerusalem")!!) }
         val contents = ContentStore(File(dir, "content.json"), File(dir, "board.ln.json"), sites::site)
         val assets = Assets { null }
-        val admin = AdminServer(BoardServer(sites::site, assets, contents::content), sites, contents, sessions, Pairing(), assets)
+        val admin = AdminServer(BoardServer(sites::site, assets, contents::content), sites, contents, sessions, pairing, assets, internet = access)
         val port = runBlocking { admin.start(listOf(0)) }
         stops += admin::stop
         return admin to port
@@ -213,6 +214,34 @@ class RemoteAccessTest {
             connection.setRequestProperty("X-Openluach-Remote", proof)
             assertEquals(403, connection.responseCode)
         }
+    }
+
+    /** Un appareil déjà associé sur le Wi-Fi demande lui-même son lien, sans toucher au QR code de la télé. */
+    @Test
+    fun givesALinkToTheWifi() {
+        val port = server().second
+        val cookie = "openluach_session=" + sessions.create("Wi-Fi")
+        fun wifi(method: String, path: String, body: String = "{}", cookies: String = cookie) =
+            LocalHttp.send(port, method, path, mapOf("Cookie" to cookies, "Origin" to "http://127.0.0.1:$port", "Content-Type" to "application/json"), body.toByteArray())
+                .let { it.status to it.body.decodeToString() }
+        assertEquals(401, wifi("POST", "/api/admin/internet/link", cookies = "").first)
+        assertEquals(409, wifi("POST", "/api/admin/internet/link").first)
+        assertEquals(400, wifi("POST", "/api/admin/internet", "{}").first)
+        assertTrue("\"on\":true" in wifi("POST", "/api/admin/internet", "{\"on\":true}").second)
+        access.showLink()
+        val onScreen = Phone((access.link() as RemoteAccess.Link.Waiting).url)
+        val url = Json.parseToJsonElement(wifi("POST", "/api/admin/internet/link").second).jsonObject.getValue("url").jsonPrimitive.content
+        val computer = Phone(url)
+        assertEquals(200, computer.pair())
+        assertNull(Phone(url).pair())
+        // Le QR code de la télé est resté le même, et marche encore.
+        assertIs<RemoteAccess.Link.Waiting>(access.link())
+        assertEquals(200, onScreen.pair())
+        for (path in listOf("/api/admin/internet", "/api/admin/internet/link")) assertEquals(403, computer.call("POST", path, "{}")?.first)
+        val late = Phone(access.giveLink()!!)
+        nano += 6 * 60_000_000_000
+        assertNull(late.pair())
+        assertTrue("\"on\":false" in wifi("POST", "/api/admin/internet", "{\"on\":false}").second)
     }
 
     /** Avec un faux relais : la box vient chercher la demande, puis rapporte la réponse. */

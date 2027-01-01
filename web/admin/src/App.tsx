@@ -27,6 +27,7 @@ import BackupPage from "@/pages/box/BackupPage";
 import CountdownsPage from "@/pages/box/CountdownsPage";
 import DayTimesPage from "@/pages/box/DayTimesPage";
 import DevicesPage from "@/pages/box/DevicesPage";
+import InternetPage from "@/pages/box/InternetPage";
 
 function Pages() {
   return (
@@ -62,6 +63,7 @@ function Pages() {
           <Route path="/admin/backup" element={<BackupPage />} />
           <Route path="/admin/about" element={<AboutPage />} />
           <Route path="/admin/devices" element={<DevicesPage />} />
+          {!REMOTE && <Route path="/admin/internet" element={<InternetPage />} />}
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/admin" replace />} />

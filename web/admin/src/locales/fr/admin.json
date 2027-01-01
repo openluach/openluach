@@ -36,7 +36,8 @@
     "backup": "Sauvegarde",
     "about": "À propos",
     "devices": "Appareils",
-    "layout": "Mise en page"
+    "layout": "Mise en page",
+    "internet": "Accès par internet"
   },
   "announcements": {
     "title": "Annonces",
@@ -268,7 +269,8 @@
     "backup_too_new": "Cette sauvegarde vient d'une version plus récente. Mettez d'abord cette box à jour.",
     "busy": "La box reçoit déjà un fichier. Attendez un peu, puis réessayez.",
     "too_slow": "L'envoi est trop long. Rapprochez-vous du Wi-Fi, puis réessayez.",
-    "changed_meanwhile": "Quelqu'un a modifié le tableau au même moment : rien n'a été remplacé. Recommencez."
+    "changed_meanwhile": "Quelqu'un a modifié le tableau au même moment : rien n'a été remplacé. Recommencez.",
+    "internet_off": "L'accès par internet est arrêté."
   },
   "dashboard": {
     "on_screen": "À l'écran en ce moment"
@@ -918,5 +920,18 @@
       "relay_busy": "Le service est très occupé. Réessayez dans un instant.",
       "too_large": "C'est trop lourd pour l'accès par internet."
     }
+  },
+  "internet": {
+    "title": "Accès par internet",
+    "intro": "Modifier le tableau de n'importe où, quand la télé est connectée à internet. Tout est chiffré entre votre appareil et la télé.",
+    "turn_on": "Activer",
+    "turn_off": "Arrêter l'accès par internet",
+    "connected": "La télé est connectée à openluach.com.",
+    "connecting": "Connexion à openluach.com… Vérifiez que la télé a internet.",
+    "this_device": "Cet appareil",
+    "this_help": "Ouvre openluach.com/tele/, où cet appareil sera reconnu. Gardez cette adresse dans vos favoris.",
+    "connect": "Connecter cet appareil",
+    "other_device": "Un autre téléphone",
+    "other_help": "Sur la télé : OK, puis « Accès par internet ». Lisez le QR code avec ce téléphone."
   }
 }

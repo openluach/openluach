@@ -10,8 +10,8 @@ android {
         applicationId = "com.openluach.tv"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.2.0"
+        versionCode = 5
+        versionName = "0.3.0"
         // Date du dernier commit ; sans historique git (archive ZIP), celle de la construction.
         val commitTime = providers.exec { commandLine("git", "log", "-1", "--format=%ct"); isIgnoreExitValue = true }.standardOutput.asText.get().trim()
         buildConfigField("long", "BUILD_TIME", "${commitTime.ifEmpty { "${System.currentTimeMillis() / 1000}" }}000L")

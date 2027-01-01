@@ -52,6 +52,8 @@ class RemoteAccess(
         private set
 
     private var shown: Shown? = null
+    /** Le lien donné à un appareil du Wi-Fi. À part, pour ne pas changer le QR code que montre la télé. */
+    private var given: Shown? = null
     private var ending: Link = Link.Hidden
     private var renewals = 0
 
@@ -82,6 +84,7 @@ class RemoteAccess(
     @Synchronized
     fun turnOff() {
         hideLink()
+        given = null
         generation++
         state = State.OFF
         identity?.let { save(Identity(it.token, false)) }
@@ -114,8 +117,17 @@ class RemoteAccess(
             if (++renewals > MAX_RENEWALS) hideLink() else renew()
             return link()
         }
-        // Après « # » : le navigateur ne l'envoie à aucun serveur.
-        return Link.Waiting("$site/tele/#$box.${RemoteSeal.hex(current.secret)}", (left / 1_000_000_000).toInt() + 1)
+        return Link.Waiting(url(box, current), (left / 1_000_000_000).toInt() + 1)
+    }
+
+    // Après « # » : le navigateur ne l'envoie à aucun serveur.
+    private fun url(box: String, link: Shown) = "$site/tele/#$box.${RemoteSeal.hex(link.secret)}"
+
+    /** Un lien pour un appareil déjà associé sur le Wi-Fi, qui peut ainsi passer par Internet. Null si l'accès est arrêté. */
+    @Synchronized
+    fun giveLink(): String? {
+        val box = identity?.takeIf { it.on }?.box ?: return null
+        return url(box, Shown(RemoteSeal.bytes(16), nanoTime() + LIFETIME.inWholeNanoseconds).also { given = it })
     }
 
     // ---- demandes ----
@@ -136,14 +148,16 @@ class RemoteAccess(
     @Synchronized
     private fun pair(box: String, device: String, sealed: ByteArray): ByteArray {
         val unknown = byteArrayOf(RemoteSeal.VERSION, RemoteSeal.UNKNOWN)
-        val current = shown?.takeIf { it.until > nanoTime() } ?: return unknown
-        val key = RemoteSeal.pairingKey(current.secret, box)
-        val message = RemoteSeal.open(key, "pair $box $device", sealed) ?: return unknown
+        val (current, key, message) = listOfNotNull(shown, given).filter { it.until > nanoTime() }.firstNotNullOfOrNull { link ->
+            val key = RemoteSeal.pairingKey(link.secret, box)
+            RemoteSeal.open(key, "pair $box $device", sealed)?.let { Triple(link, key, it) }
+        } ?: return unknown
         val id = message.head.string("id") ?: return unknown
         if (message.body.size != 32 || sessions.findRemote(device) != null) return unknown
         val label = AdminServer.deviceLabel(message.head.string("agent")?.take(400))
         val saved = runCatching { sessions.pairRemote(device, message.body, label) }.isSuccess
-        if (saved) {
+        if (saved && current === given) given = null
+        else if (saved) {
             shown = null
             ending = Link.Paired(label)
         }
@@ -293,6 +307,8 @@ class RemoteAccess(
                 plain.startsWith("/api/media/") || plain == "/api/display/data" -> method == "GET"
                 plain.startsWith("/api/display/") -> false
                 plain == "/api/admin/pair" || plain == "/api/admin/info" -> false
+                // Un appareil venu d'Internet ne peut pas en faire entrer d'autres.
+                plain == "/api/admin/internet" || plain.startsWith("/api/admin/internet/") -> false
                 else -> plain != "/api/admin/backup" && !plain.startsWith("/api/admin/backup/")
             }
         }
