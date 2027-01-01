@@ -3,6 +3,7 @@ package com.openluach.tv
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -87,7 +88,7 @@ class MainActivity : Activity() {
         startServer()
         if (!store.configured) settings().firstCity()
         // Après la dédicace, et seulement si personne n'a ouvert les réglages entre-temps.
-        else handler.postDelayed({ if (!isDestroyed && dialog == null) settings().offerAutostart() }, DEDICATION_MS)
+        else handler.postDelayed({ if (!isDestroyed && dialog == null) settings().offer() }, DEDICATION_MS)
     }
 
     /** Quelques secondes au démarrage, pendant que le tableau se prépare derrière. */
@@ -179,6 +180,11 @@ class MainActivity : Activity() {
         if (version != null && version < MIN_CHROME) problem = getString(R.string.webview_old, version)
     }
 
+    private fun showing(value: Boolean) {
+        onScreen = value
+        getSharedPreferences(SCREEN, MODE_PRIVATE).edit().putBoolean(SCREEN, value).apply()
+    }
+
     private fun isOwn(url: String) = baseUrl?.let { url.startsWith("$it/") } == true
 
     private fun showBoard() {
@@ -217,6 +223,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        showing(true)
         web?.onResume()
         dialog?.permissionAnswered()
         handler.post(clockCheck)
@@ -224,6 +231,7 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         handler.removeCallbacks(clockCheck)
+        showing(false)
         // Un code qu'on ne voit plus ne doit plus servir.
         adminDialog?.close()
         web?.onPause()
@@ -261,18 +269,27 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
-    private companion object {
+    companion object {
+        /** Le tableau est affiché en ce moment. */
+        @Volatile var onScreen = false
+            private set
+
+        private const val SCREEN = "screen"
+
+        /** Il l'était quand Android a fermé l'application pour la remplacer. */
+        fun wasOnScreen(context: Context) = context.getSharedPreferences(SCREEN, MODE_PRIVATE).getBoolean(SCREEN, false)
+
         /** Un seul fil : l'ancien serveur a rendu son port avant que le suivant démarre. */
-        val SERVERS: ExecutorService = Executors.newSingleThreadExecutor()
+        private val SERVERS: ExecutorService = Executors.newSingleThreadExecutor()
 
         /** Arrête les serveurs du dernier écran. Lu et changé seulement sur le fil [SERVERS]. */
-        var stopRunning: () -> Unit = {}
+        private var stopRunning: () -> Unit = {}
 
         /** Une fois par démarrage, pas à chaque fois que l'écran tourne. */
-        var dedicationShown = false
-        const val DEDICATION_MS = 5_000L
-        const val MIN_CHROME = 61
-        const val CLOCK_CHECK_MS = 10_000L
-        val OPEN_KEYS = setOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_SETTINGS)
+        private var dedicationShown = false
+        private const val DEDICATION_MS = 5_000L
+        private const val MIN_CHROME = 61
+        private const val CLOCK_CHECK_MS = 10_000L
+        private val OPEN_KEYS = setOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_SETTINGS)
     }
 }

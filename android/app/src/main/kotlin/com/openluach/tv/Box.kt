@@ -30,11 +30,13 @@ class Box private constructor(context: Context) {
     val content = ContentStore(File(dir, "content.json"), File(dir, "board.ln.json"), site::site, clock::now, media)
     val backup = Backup(File(dir, "backup"), site, content, media, clock::now).apply { resume() }
     val sessions = SessionStore(File(dir, "sessions.json"))
+    val updater: Updater
 
     init {
         context.registerReceiver(object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) = clock.deviceChanged()
         }, IntentFilter(Intent.ACTION_TIME_CHANGED))
+        Updater(context, this).also { updater = it }.watch()
         // Internet n'est pas nécessaire : sans lui, on réessaie de temps en temps, sans rien bloquer.
         thread(isDaemon = true, name = "heure") {
             val ntp = Ntp(elapsed = SystemClock::elapsedRealtime)

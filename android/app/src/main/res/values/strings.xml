@@ -45,4 +45,22 @@
     <string name="autostart_later">Later</string>
     <string name="autostart_restart">Permission given.\n\nNow restart the box once from its own menu, without unplugging it: Android then saves the permission, and you will see OpenLuach open by itself.</string>
     <string name="autostart_no_page">This box has no page for this permission. It can be given from a computer: see the OpenLuach guide (README).</string>
+    <string name="updates">Updates</string>
+    <string name="updates_title">Updates – version %1$s</string>
+    <string name="updates_auto">automatic</string>
+    <string name="updates_by_hand">by hand</string>
+    <string name="updates_ready">version %1$s available</string>
+    <string name="updates_check">Check now</string>
+    <string name="updates_turn_off">Turn off automatic updates</string>
+    <string name="updates_turn_on">Turn on automatic updates</string>
+    <string name="updates_allow">Give the permission</string>
+    <string name="updates_offer">OpenLuach can update itself, at night, and reopen the board. Never on Shabbat or holidays, nor on their eve.\n\nAndroid asks for a permission first: on the next page, allow OpenLuach to install apps.\n\nOpenLuach only uses it for its own updates.</string>
+    <string name="updates_checking">Checking…</string>
+    <string name="updates_none">OpenLuach is up to date.</string>
+    <string name="updates_offline">Could not check. Is this TV connected to the Internet?</string>
+    <string name="updates_install">Install</string>
+    <string name="updates_install_text">The board closes for a few seconds, then reopens. Your settings are kept.</string>
+    <string name="updates_installing">Downloading and installing…</string>
+    <string name="update_failed">The update could not be installed. Your current version still works.</string>
+    <string name="updates_no_page">This box has no page for this permission. New versions can be installed by hand from openluach.com.</string>
 </resources>

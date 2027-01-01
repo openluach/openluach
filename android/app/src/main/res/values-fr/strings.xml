@@ -42,4 +42,22 @@
     <string name="autostart_later">Plus tard</string>
     <string name="autostart_restart">Autorisation donnée.\n\nRedémarrez maintenant la box une fois par son menu, sans la débrancher : Android enregistre alors l’autorisation, et vous verrez OpenLuach s’ouvrir tout seul.</string>
     <string name="autostart_no_page">Cette box n’a pas de page pour cette autorisation. On peut la donner depuis un ordinateur : voir le guide d’OpenLuach (README).</string>
+    <string name="updates">Mises à jour</string>
+    <string name="updates_title">Mises à jour – version %1$s</string>
+    <string name="updates_auto">automatiques</string>
+    <string name="updates_by_hand">à la main</string>
+    <string name="updates_ready">version %1$s disponible</string>
+    <string name="updates_check">Chercher maintenant</string>
+    <string name="updates_turn_off">Arrêter les mises à jour automatiques</string>
+    <string name="updates_turn_on">Activer les mises à jour automatiques</string>
+    <string name="updates_allow">Donner l’autorisation</string>
+    <string name="updates_offer">OpenLuach peut se mettre à jour tout seul, la nuit, puis rouvrir le tableau. Jamais pendant Chabbat et les fêtes, ni la veille.\n\nAndroid demande d’abord une autorisation : à la page suivante, autorisez OpenLuach à installer des applis.\n\nOpenLuach ne s’en sert que pour ses propres mises à jour.</string>
+    <string name="updates_checking">Recherche en cours…</string>
+    <string name="updates_none">OpenLuach est à jour.</string>
+    <string name="updates_offline">Recherche impossible. Cette télé est-elle reliée à Internet ?</string>
+    <string name="updates_install">Installer</string>
+    <string name="updates_install_text">Le tableau se ferme quelques secondes, puis se rouvre. Vos réglages sont gardés.</string>
+    <string name="updates_installing">Téléchargement et installation…</string>
+    <string name="update_failed">La mise à jour n’a pas pu s’installer. La version actuelle marche toujours.</string>
+    <string name="updates_no_page">Cette box n’a pas de page pour cette autorisation. Les nouvelles versions s’installent à la main depuis openluach.com.</string>
 </resources>

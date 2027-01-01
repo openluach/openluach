@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Écran local (127.0.0.1) et administration sur le réseau local, et demande de l'heure à pool.ntp.org : aucune donnée n'est envoyée sur Internet. -->
+    <!-- Écran local (127.0.0.1) et administration sur le réseau local, demande de l'heure à pool.ntp.org et recherche des mises à jour sur openluach.com : aucune donnée de la synagogue n'est envoyée sur Internet. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Ouvrir le tableau quand la box s'allume. Depuis Android 10, il faut aussi la seconde, accordée à la main ; elle ne sert qu'à cela. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- Installer les mises à jour d'OpenLuach, et rien d'autre : la première s'accorde à la main. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -33,7 +37,10 @@
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <!-- Après une mise à jour. -->
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <receiver android:name=".UpdateReceiver" android:exported="false" />
     </application>
 </manifest>

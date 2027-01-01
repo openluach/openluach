@@ -45,7 +45,9 @@ class Autostart(private val context: Context) {
 /** Reçoit la fin du démarrage. Android ne prévient qu'une application déjà ouverte au moins une fois. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action !in STARTED || !Autostart(context).on) return
+        // Après une mise à jour, on rouvre le tableau s'il était à l'écran, même sans l'ouverture au démarrage.
+        val updated = intent.action == Intent.ACTION_MY_PACKAGE_REPLACED && MainActivity.wasOnScreen(context)
+        if (!updated && (intent.action !in STARTED || !Autostart(context).on)) return
         // Sans l'autorisation, Android récent ignore cette demande ; certaines box l'acceptent quand même.
         context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }

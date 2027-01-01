@@ -11,11 +11,12 @@ OpenLuach transforme une télé en tableau de synagogue : offices, horaires du j
 - **Sans internet.** Aucune connexion n'est nécessaire au quotidien.
 - **Géré depuis un téléphone.** Le boîtier ouvre sa propre page de gestion sur le Wi-Fi de la synagogue, avec un code affiché sur la télé.
 - **Sans compte, sans abonnement, sans publicité.** Les données restent sur le boîtier ; une sauvegarde complète tient dans un fichier.
+- **Se met à jour tout seul.** À un moment calme, jamais pendant Chabbat et les fêtes ni la veille ; puis le tableau se rouvre. On peut l'arrêter.
 - **En hébreu, français et anglais**, pour écran horizontal ou vertical.
 
 **En production. OpenLuach est gratuit pour toutes les synagogues.** Il fonctionne sur les télés et boîtiers Android TV (Android 7 et plus), sans internet au quotidien, sans abonnement et sans publicité.
 
-L'application prête à installer sera sur la [page Télécharger](https://openluach.com/fr/telecharger/) ; on peut aussi [la construire soi-même](#construire-lapplication).
+**[Télécharger l'application](https://openluach.com/fr/telecharger/)** : la page explique l'installation pas à pas. On peut aussi [la construire soi-même](#construire-lapplication).
 
 Pour les horaires, demandez à votre rav quels avis suivre.
 
