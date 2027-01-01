@@ -34,6 +34,7 @@ pnpm-debug.log
 # Vite / dist
 web/admin/dist/
 web/*/dist/
+web/*/dist-remote/
 
 # Playwright
 test-results/

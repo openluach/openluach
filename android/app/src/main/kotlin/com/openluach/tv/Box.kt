@@ -11,6 +11,7 @@ import com.openluach.board.ContentStore
 import com.openluach.board.MediaStore
 import com.openluach.board.Ntp
 import com.openluach.board.Pairing
+import com.openluach.board.RemoteAccess
 import com.openluach.board.SessionStore
 import com.openluach.board.Site
 import com.openluach.board.SiteStore
@@ -30,6 +31,7 @@ class Box private constructor(context: Context) {
     val content = ContentStore(File(dir, "content.json"), File(dir, "board.ln.json"), site::site, clock::now, media)
     val backup = Backup(File(dir, "backup"), site, content, media, clock::now).apply { resume() }
     val sessions = SessionStore(File(dir, "sessions.json"))
+    val remote = RemoteAccess(File(dir, "remote.json"), BuildConfig.REMOTE_SITE, sessions)
     val updater: Updater
 
     init {
@@ -37,6 +39,7 @@ class Box private constructor(context: Context) {
             override fun onReceive(context: Context, intent: Intent) = clock.deviceChanged()
         }, IntentFilter(Intent.ACTION_TIME_CHANGED))
         Updater(context, this).also { updater = it }.watch()
+        remote.start()
         // Internet n'est pas nécessaire : sans lui, on réessaie de temps en temps, sans rien bloquer.
         thread(isDaemon = true, name = "heure") {
             val ntp = Ntp(elapsed = SystemClock::elapsedRealtime)

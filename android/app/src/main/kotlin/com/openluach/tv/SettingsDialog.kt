@@ -20,11 +20,14 @@ class SettingsDialog(private val activity: Activity, private val store: SiteStor
 
     private val site get() = store.site
     private val autostart = Autostart(activity)
+    private val remote get() = Box.of(activity).remote
+    private val remoteDialog by lazy { RemoteDialog(activity, remote) }
     private val updater get() = Box.of(activity).updater
 
     fun show() {
         val rows = listOf<Triple<Int, String?, () -> Unit>>(
             Triple(R.string.phone, null, admin::show),
+            Triple(R.string.remote, activity.getString(if (remote.on) R.string.yes else R.string.no), remoteDialog::show),
             Triple(R.string.name, site.name.ifEmpty { "—" }, ::editName),
             Triple(R.string.city, cityName(site.cityId), ::chooseCity),
             Triple(R.string.language, LANGUAGES.getValue(site.language), ::chooseLanguage),
@@ -228,7 +231,11 @@ class SettingsDialog(private val activity: Activity, private val store: SiteStor
     fun close() {
         open?.dismiss()
         admin.close()
+        closeRemote()
     }
+
+    /** Un QR code qu'on ne voit plus ne doit plus servir. */
+    fun closeRemote() = remoteDialog.close()
 
     private fun save(value: Site) {
         try {

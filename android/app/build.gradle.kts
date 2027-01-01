@@ -20,6 +20,9 @@ android {
     // Où chercher les mises à jour ; une autre adresse ne sert qu'aux essais (-PupdateUrl=…).
     defaultConfig.buildConfigField("String", "UPDATE_URL", "\"${providers.gradleProperty("updateUrl").getOrElse("https://openluach.com/mise-a-jour.json")}\"")
 
+    // Le site qui sert la page à distance et son relais (-PremoteSite=… pour les essais).
+    defaultConfig.buildConfigField("String", "REMOTE_SITE", "\"${providers.gradleProperty("remoteSite").getOrElse("https://openluach.com")}\"")
+
     buildFeatures { buildConfig = true }
 
     compileOptions {

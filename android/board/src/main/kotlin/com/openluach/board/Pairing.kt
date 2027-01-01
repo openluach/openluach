@@ -100,13 +100,16 @@ class Pairing(private val nanoTime: () -> Long = System::nanoTime) {
     }
 }
 
-/** Un téléphone ou un ordinateur appairé. */
-data class Session(val id: String, val tokenHash: String, val label: String, val createdAt: Instant, val lastSeenAt: Instant)
+/** Un téléphone ou un ordinateur appairé, sur le Wi-Fi ([tokenHash]) ou par Internet ([remoteKey]). */
+class Session(val id: String, val tokenHash: String, val label: String, val createdAt: Instant, val lastSeenAt: Instant, val remoteKey: ByteArray? = null) {
+    fun seen(now: Instant) = Session(id, tokenHash, label, createdAt, now, remoteKey)
+}
 
 /**
  * Les appareils appairés, jusqu'à ce qu'on les retire : pas d'expiration par date, car l'horloge d'une box
- * peut repartir de 1970 après une coupure et déconnecter tout le monde. Seule l'empreinte des jetons
- * est gardée : lire le fichier ne donne pas accès à l'administration.
+ * peut repartir de 1970 après une coupure et déconnecter tout le monde. Pour le Wi-Fi, seule l'empreinte du
+ * jeton est gardée. Par Internet, il faut la clé elle-même, pour déchiffrer : elle reste dans le dossier
+ * privé de l'application et n'est jamais dans une sauvegarde.
  */
 class SessionStore(file: File, private val clock: () -> Instant = { Clock.System.now() }) {
     private val storage = SafeFile(file)
@@ -121,20 +124,38 @@ class SessionStore(file: File, private val clock: () -> Instant = { Clock.System
     fun create(label: String): String {
         val token = hex(ByteArray(32).also(random::nextBytes))
         val now = clock()
-        val session = Session(hex(ByteArray(8).also(random::nextBytes)), hash(token), label, now, now)
-        // Au-delà de la limite, l'appareil resté le plus longtemps sans venir perd son accès.
-        save(sessions.sortedByDescending { it.lastSeenAt }.take(MAX_SESSIONS - 1) + session)
+        add(Session(hex(ByteArray(8).also(random::nextBytes)), hash(token), label, now, now))
         return token
     }
+
+    /** Enregistre un appareil venu par Internet, avec la clé qu'il a choisie. */
+    @Synchronized
+    internal fun pairRemote(id: String, key: ByteArray, label: String) {
+        val now = clock()
+        add(Session(id, "", label, now, now, key))
+    }
+
+    // Au-delà de la limite, l'appareil resté le plus longtemps sans venir perd son accès.
+    private fun add(session: Session) = save(sessions.sortedByDescending { it.lastSeenAt }.take(MAX_SESSIONS - 1) + session)
 
     @Synchronized
     fun find(token: String): Session? {
         val hash = hash(token)
-        val session = sessions.firstOrNull { it.tokenHash == hash } ?: return null
+        return touch(sessions.firstOrNull { it.tokenHash == hash } ?: return null)
+    }
+
+    /** Un appareil venu par Internet. Sa clé reste à vérifier. */
+    @Synchronized
+    internal fun findRemote(device: String, touch: Boolean = false): Session? {
+        val session = sessions.firstOrNull { it.id == device && it.remoteKey != null } ?: return null
+        return if (touch) touch(session) else session
+    }
+
+    private fun touch(session: Session): Session {
         val now = clock()
         // Une écriture par jour suffit ; une horloge revenue en arrière est aussi corrigée.
         if (now - session.lastSeenAt > 1.days || now < session.lastSeenAt - 1.days) {
-            val seen = session.copy(lastSeenAt = now)
+            val seen = session.seen(now)
             runCatching { save(sessions.map { if (it === session) seen else it }) }
             return seen
         }
@@ -163,12 +184,14 @@ class SessionStore(file: File, private val clock: () -> Instant = { Clock.System
         put("label", s.label)
         put("created_at", s.createdAt.toString())
         put("last_seen_at", s.lastSeenAt.toString())
+        s.remoteKey?.let { put("remote_key", hex(it)) }
     }
 
     private fun parse(text: String): List<Session> =
         Json.parseToJsonElement(text).jsonObject.getValue("sessions").jsonArray.map { it.jsonObject }.map {
             fun field(key: String) = it.getValue(key).jsonPrimitive.content
-            Session(field("id"), field("token_sha256"), field("label"), Instant.parse(field("created_at")), Instant.parse(field("last_seen_at")))
+            Session(field("id"), field("token_sha256"), field("label"), Instant.parse(field("created_at")), Instant.parse(field("last_seen_at")),
+                it["remote_key"]?.jsonPrimitive?.content?.let(RemoteSeal::unhex))
         }
 
     private fun hash(token: String) = hex(MessageDigest.getInstance("SHA-256").digest(token.toByteArray()))

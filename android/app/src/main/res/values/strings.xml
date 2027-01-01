@@ -63,4 +63,11 @@
     <string name="updates_installing">Downloading and installing…</string>
     <string name="update_failed">The update could not be installed. Your current version still works.</string>
     <string name="updates_no_page">This box has no page for this permission. New versions can be installed by hand from openluach.com.</string>
+    <string name="remote">Internet access</string>
+    <string name="remote_offer">Edit the board from your phone, from anywhere, when this TV is connected to the internet.\n\nEverything is encrypted between the phone and this TV. Each phone is added once, here, in front of the TV. You can turn it off at any time.</string>
+    <string name="remote_turn_on">Turn on</string>
+    <string name="remote_turn_off">Turn off</string>
+    <string name="remote_scan">Scan this QR code with the phone’s camera.\nDo this once per phone.</string>
+    <string name="remote_connected">Connected to openluach.com</string>
+    <string name="remote_connecting">Connecting to openluach.com… Check that this TV is connected to the internet.</string>
 </resources>

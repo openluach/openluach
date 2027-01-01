@@ -1082,6 +1082,7 @@ components:
         created_at:   { type: string, format: date-time }
         last_seen_at: { type: string, format: date-time }
         current:      { type: boolean, description: "L'appareil qui fait la demande" }
+        remote:       { type: boolean, description: "Associé par Internet, avec le QR code" }
 
     DeviceList:
       type: object

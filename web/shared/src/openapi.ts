@@ -3277,6 +3277,8 @@ export interface components {
             last_seen_at: string;
             /** @description L'appareil qui fait la demande */
             current: boolean;
+            /** @description Associé par Internet, avec le QR code */
+            remote?: boolean;
         };
         DeviceList: {
             items: components["schemas"]["Device"][];

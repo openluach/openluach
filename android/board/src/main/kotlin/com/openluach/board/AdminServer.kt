@@ -21,6 +21,7 @@ import io.ktor.server.http.content.LocalFileContent
 import io.ktor.server.request.contentType
 import io.ktor.server.request.httpMethod
 import io.ktor.server.request.path
+import io.ktor.server.request.queryString
 import io.ktor.server.request.receiveChannel
 import io.ktor.server.request.userAgent
 import io.ktor.server.response.header
@@ -37,6 +38,7 @@ import io.ktor.utils.io.readBuffer
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.zip.GZIPOutputStream
@@ -88,6 +90,19 @@ class AdminServer(
     /** Les quelques fichiers de la page, publics : lus une seule fois, pour que mille demandes ne coûtent pas mille copies. */
     private val files = ConcurrentHashMap<String, ByteArray>()
 
+    /** Prouve qu'une demande vient de [remote], donc de l'application elle-même. Change à chaque lancement. */
+    private val inside = RemoteSeal.hex(RemoteSeal.bytes(32))
+
+    /** Exécute la demande d'un appareil associé par Internet, comme s'il était sur le Wi-Fi. */
+    fun remote(call: RemoteCall): RemoteReply {
+        val port = inner ?: throw IOException("administration arrêtée")
+        val headers = mutableMapOf(REMOTE to "$inside ${call.device}")
+        call.type?.let { headers["Content-Type"] = it }
+        return LocalHttp.send(port, call.method, call.path, headers, call.body)
+    }
+
+    @Volatile private var inner: Int? = null
+
     /** Démarre sur le premier port libre et le renvoie. L'ordre est fixe pour que l'adresse change le moins possible. */
     suspend fun start(ports: List<Int> = PORTS): Int {
         // Le serveur web reste sur l'appareil ; seule la porte d'entrée est ouverte au réseau.
@@ -95,7 +110,9 @@ class AdminServer(
         var failure: Exception? = null
         try {
             engine.startSuspend(wait = false)
-            val entry = Gate(engine.engine.resolvedConnectors().first().port)
+            val port = engine.engine.resolvedConnectors().first().port
+            inner = port
+            val entry = Gate(port)
             gate = entry
             server = engine
             for (port in ports) {
@@ -114,6 +131,7 @@ class AdminServer(
     }
 
     fun stop() {
+        inner = null
         gate?.close()
         gate = null
         server?.stop(gracePeriodMillis = 0, timeoutMillis = 500)
@@ -162,6 +180,7 @@ class AdminServer(
 
     /** Pourquoi refuser cette demande, ou null si elle peut continuer. */
     private fun ApplicationCall.refusal(): Refusal? {
+        request.headers[REMOTE]?.let { return remoteRefusal(it) }
         if (!isLocal(peer())) return Refusal(HttpStatusCode.Forbidden, "not_local")
         // Un site piégé peut faire pointer son nom vers la box (DNS rebinding) : seule une adresse en chiffres est acceptée.
         val host = request.headers.getAll(HttpHeaders.Host)?.singleOrNull()
@@ -175,6 +194,17 @@ class AdminServer(
         if (path == "/" || path == "/admin" || path.startsWith("/admin/") || path in PUBLIC) return null
         val session = request.cookies[COOKIE]?.let(sessions::find) ?: return Refusal(HttpStatusCode.Unauthorized, "unauthorized")
         attributes.put(SESSION, session)
+        return null
+    }
+
+    /** Une demande passée par [remote]. Les protections du Wi-Fi n'ont pas de sens ici : le chiffrement a déjà prouvé qui parle. */
+    private fun ApplicationCall.remoteRefusal(proof: String): Refusal? {
+        val (key, device) = proof.split(' ').takeIf { it.size == 2 } ?: return Refusal(HttpStatusCode.Forbidden, "not_local")
+        // Un visiteur du Wi-Fi passe par la porte d'entrée, qui connaît son adresse.
+        if (peer().isNotEmpty() && gate != null || !MessageDigest.isEqual(key.toByteArray(), inside.toByteArray())) return Refusal(HttpStatusCode.Forbidden, "not_local")
+        val query = request.queryString().let { if (it.isEmpty()) "" else "?$it" }
+        if (!RemoteAccess.allowed(request.httpMethod.value, request.path() + query)) return Refusal(HttpStatusCode.Forbidden, "not_remote")
+        attributes.put(SESSION, sessions.findRemote(device, touch = true) ?: return Refusal(HttpStatusCode.Unauthorized, "unauthorized"))
         return null
     }
 
@@ -369,6 +399,7 @@ class AdminServer(
                     put("created_at", s.createdAt.toString())
                     put("last_seen_at", s.lastSeenAt.toString())
                     put("current", s.id == mine)
+                    put("remote", s.remoteKey != null)
                 }
             }))
         }
@@ -499,6 +530,7 @@ class AdminServer(
         val PORTS = listOf(8080, 8081, 8082)
         private val OLDEST = Instant.parse("2026-01-01T00:00:00Z")
         private val NEWEST = Instant.parse("2100-01-01T00:00:00Z")
+        private const val REMOTE = "X-Openluach-Remote"
         internal const val COOKIE = "openluach_session"
         private const val MAX_BODY = 64 * 1024
         private val PUBLIC = setOf("/api/admin/info", "/api/admin/pair")

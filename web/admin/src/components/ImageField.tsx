@@ -4,7 +4,8 @@ import { Camera, ImagePlus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { messageOf } from "@/lib/errors";
 import { cn } from "@/lib/utils";
-import { IMAGE_TYPES, mediaUrl, prepareImage, uploadImage } from "@/lib/media";
+import { BoxImage } from "@/components/BoxImage";
+import { IMAGE_TYPES, prepareImage, uploadImage } from "@/lib/media";
 
 interface Props {
   /** Numéro de l'image sur le serveur. */
@@ -42,7 +43,7 @@ export function ImageField({ value, onChange, onBusy, testId, logo }: Props) {
   return (
     <div className="space-y-2" role="group" aria-label={logo?.label ?? t("media.image")}>
       <p className="text-sm font-medium">{logo?.label ?? t("media.image")}</p>
-      {value !== null && <img src={mediaUrl(value)} alt={t("media.preview")} style={{ background: logo?.background }} className={cn("max-h-56 max-w-full rounded-md border bg-muted object-contain", logo && "max-h-32 p-3")} data-testid={`${testId}-preview`} />}
+      {value !== null && <BoxImage id={value} alt={t("media.preview")} style={{ background: logo?.background }} className={cn("max-h-56 max-w-full rounded-md border bg-muted object-contain", logo && "max-h-32 p-3")} data-testid={`${testId}-preview`} />}
       <input ref={file} type="file" accept={IMAGE_TYPES} className="hidden" onChange={(e) => void pick(e.currentTarget)} data-testid={`${testId}-file`} />
       <input ref={camera} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => void pick(e.currentTarget)} data-testid={`${testId}-camera`} />
       <div className="flex flex-wrap gap-2">

@@ -25,6 +25,7 @@ export default function DevicesPage() {
             <div className="min-w-0 text-sm">
               <div className="font-medium [overflow-wrap:anywhere]">
                 <bdi>{d.label}</bdi>{d.current && <span className="ms-2 rounded bg-muted px-2 py-0.5 text-xs">{t("devices.current")}</span>}
+                {d.remote && <span className="ms-2 rounded bg-muted px-2 py-0.5 text-xs">{t("devices.remote")}</span>}
               </div>
               <div className="text-muted-foreground">{t("devices.paired", { date: fmt(d.created_at) })}</div>
               <div className="text-muted-foreground">{t("devices.last_seen", { date: fmt(d.last_seen_at) })}</div>

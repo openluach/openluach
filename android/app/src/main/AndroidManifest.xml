@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Écran local (127.0.0.1) et administration sur le réseau local, demande de l'heure à pool.ntp.org et recherche des mises à jour sur openluach.com : aucune donnée de la synagogue n'est envoyée sur Internet. -->
+    <!-- Écran local (127.0.0.1) et administration sur le réseau local, demande de l'heure à pool.ntp.org et recherche des mises à jour sur openluach.com. Les données de la synagogue ne quittent l'appareil que si on active l'accès par Internet, et alors chiffrées jusqu'au téléphone. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Ouvrir le tableau quand la box s'allume. Depuis Android 10, il faut aussi la seconde, accordée à la main ; elle ne sert qu'à cela. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

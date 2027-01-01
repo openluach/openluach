@@ -1,12 +1,14 @@
 import createClient, { type Middleware } from "openapi-fetch";
 import type { paths } from "@openluach/shared";
 import { ApiError } from "@/lib/errors";
+import { REMOTE, tunnel } from "@/lib/remote";
 
-const READ_TIMEOUT_MS = 10_000;
+/** Par Internet, le relais attend lui-même la box 30 secondes. */
+const READ_TIMEOUT_MS = REMOTE ? 40_000 : 10_000;
 /** Plus long : abandonner un enregistrement laisse un doute sur ce qui a été gardé. */
-const WRITE_TIMEOUT_MS = 30_000;
+const WRITE_TIMEOUT_MS = REMOTE ? 60_000 : 30_000;
 /** Autant que la box. */
-const IMAGE_TIMEOUT_MS = 60_000;
+const IMAGE_TIMEOUT_MS = REMOTE ? 120_000 : 60_000;
 /** La box relit ou réécrit tout, images comprises : jusqu'à 220 Mo. */
 const BACKUP_TIMEOUT_MS = 5 * 60_000;
 
@@ -27,7 +29,7 @@ export async function send(request: Request): Promise<Response> {
     }, backup ? BACKUP_TIMEOUT_MS : reading ? READ_TIMEOUT_MS : image ? IMAGE_TIMEOUT_MS : WRITE_TIMEOUT_MS);
   });
   const complete = async () => {
-    const response = await globalThis.fetch(request, { signal: abort.signal });
+    const response = await (REMOTE ? tunnel(request, abort.signal) : globalThis.fetch(request, { signal: abort.signal }));
     const body = await response.arrayBuffer();
     return new Response(body.byteLength > 0 ? body : null, {
       status: response.status, statusText: response.statusText, headers: response.headers,

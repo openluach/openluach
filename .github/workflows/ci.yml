@@ -25,6 +25,8 @@ jobs:
       - run: pnpm --filter @openluach/${{ matrix.app }} lint
       - run: pnpm --filter @openluach/${{ matrix.app }} test
       - run: pnpm --filter @openluach/${{ matrix.app }} build
+      - if: matrix.app == 'admin'
+        run: pnpm --filter @openluach/admin build:remote
 
   board:
     name: Board (Kotlin)
@@ -39,3 +41,13 @@ jobs:
         with: { distribution: temurin, java-version: '21', cache: gradle }
       - run: ./gradlew :board:test
         working-directory: openluach/android
+
+  relay:
+    name: Relay (Go)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: relay/go.mod, cache: false }
+      - run: go vet ./... && go test -race ./...
+        working-directory: relay

@@ -298,7 +298,8 @@
     "last_seen": "Vu le {{date}}",
     "revoke": "Retirer",
     "confirm": "Retirer « {{label}} » ? Il faudra un nouveau code pour le reconnecter.",
-    "confirm_current": "Retirer cet appareil ? Vous serez déconnecté tout de suite."
+    "confirm_current": "Retirer cet appareil ? Vous serez déconnecté tout de suite.",
+    "remote": "par internet"
   },
   "hebrew_date": {
     "day": "Jour",
@@ -900,5 +901,22 @@
     "tonight_omer": "Ce soir, jour {{n}} du Omer : de {{from}} à {{to}}.",
     "tonight_chanukah": "Ce soir, bougie {{n}} de Hanouka : de {{from}} à {{to}}.",
     "off": "Cet écran n'est pas affiché."
+  },
+  "remote": {
+    "unreachable": "La télé ne répond pas. Vérifiez qu'elle est allumée, connectée à internet, et que l'accès par internet y est activé. Nouvel essai automatique…",
+    "step_menu": "Choisissez « Accès par internet ».",
+    "step_scan": "Lisez le QR code avec l'appareil photo de ce téléphone.",
+    "step_once": "C'est à faire une seule fois par téléphone.",
+    "no_preview": "L'aperçu de l'écran n'est visible que sur le Wi-Fi de la synagogue. Vos changements s'appliquent quand même tout de suite sur la télé.",
+    "no_backup": "Les sauvegardes contiennent des noms et des images : elles se font seulement sur le Wi-Fi de la synagogue, avec « Gérer depuis le téléphone » sur la télé.",
+    "errors": {
+      "starting": "Le tableau n'est pas ouvert sur la télé. Ouvrez OpenLuach, puis réessayez.",
+      "network": "Pas de réponse. Vérifiez la connexion internet de ce téléphone.",
+      "offline": "La télé n'est pas joignable. Vérifiez qu'elle est allumée et connectée à internet.",
+      "timeout": "La télé n'a pas répondu à temps. Réessayez.",
+      "old_link": "Ce QR code a expiré ou a déjà servi. Affichez-en un nouveau sur la télé.",
+      "relay_busy": "Le service est très occupé. Réessayez dans un instant.",
+      "too_large": "C'est trop lourd pour l'accès par internet."
+    }
   }
 }

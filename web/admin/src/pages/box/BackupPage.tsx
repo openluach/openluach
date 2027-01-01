@@ -4,6 +4,7 @@ import type { components } from "@openluach/shared";
 import { api } from "@/lib/api";
 import { ApiError, apiError, messageOf } from "@/lib/errors";
 import { useSite } from "@/lib/site";
+import { REMOTE } from "@/lib/remote";
 import { uploadFile } from "@/lib/upload";
 import { useReload } from "@/lib/useReload";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -17,6 +18,21 @@ type Received = components["schemas"]["ReceivedBackup"];
 const MAX_BYTES = 220 * 1024 * 1024;
 
 export default function BackupPage() {
+  return REMOTE ? <WifiOnly /> : <Backup />;
+}
+
+/** La box refuse les sauvegardes de loin : trop lourdes pour le relais, et pleines de noms. */
+function WifiOnly() {
+  const { t } = useTranslation();
+  return (
+    <div className="p-4 md:p-8 space-y-4 max-w-3xl">
+      <h1 className="text-2xl font-semibold" data-testid="backup-title">{t("backup.title")}</h1>
+      <p className="text-sm text-muted-foreground" data-testid="backup-wifi">{t("remote.no_backup")}</p>
+    </div>
+  );
+}
+
+function Backup() {
   const { t, i18n } = useTranslation();
   const { reload } = useSite();
   const input = useRef<HTMLInputElement>(null);

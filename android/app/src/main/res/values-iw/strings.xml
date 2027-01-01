@@ -60,4 +60,11 @@
     <string name="updates_installing">מורידים ומתקינים…</string>
     <string name="update_failed">העדכון לא הותקן. הגרסה הנוכחית ממשיכה לפעול.</string>
     <string name="updates_no_page">במכשיר הזה אין דף להרשאה הזו. אפשר להתקין גרסאות חדשות ידנית מהאתר openluach.com.</string>
+    <string name="remote">גישה דרך האינטרנט</string>
+    <string name="remote_offer">עריכת הלוח מהטלפון, מכל מקום, כשהטלוויזיה הזאת מחוברת לאינטרנט.\n\nהכול מוצפן בין הטלפון לטלוויזיה. מוסיפים כל טלפון פעם אחת בלבד, כאן, מול הטלוויזיה. אפשר לכבות בכל רגע.</string>
+    <string name="remote_turn_on">הפעלה</string>
+    <string name="remote_turn_off">כיבוי</string>
+    <string name="remote_scan">סרקו את קוד ה‑QR במצלמת הטלפון.\nעושים זאת פעם אחת לכל טלפון.</string>
+    <string name="remote_connected">מחובר ל‑openluach.com</string>
+    <string name="remote_connecting">מתחבר ל‑openluach.com… ודאו שהטלוויזיה מחוברת לאינטרנט.</string>
 </resources>

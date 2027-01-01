@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { mediaUrl } from "@/lib/media";
+import { BoxImage } from "@/components/BoxImage";
 import { cn } from "@/lib/utils";
 import { useBoardZone } from "@/lib/site";
 import { ZoneNote } from "@/components/ZoneNote";
@@ -39,7 +39,7 @@ export function AnnouncementsTable({ items, emptyLabel, onEdit, onCopy, onDelete
           {
             key: "title", header: t("announcements.fields.title"),
             cell: (a) => [
-              a.image_media_id != null && <img key="image" src={mediaUrl(a.image_media_id)} alt="" loading="lazy" className="inline-block h-12 w-16 me-2 rounded border bg-muted object-cover align-middle" data-testid={`ann-thumb-${a.id}`} />,
+              a.image_media_id != null && <BoxImage key="image" id={a.image_media_id} alt="" loading="lazy" className="inline-block h-12 w-16 me-2 rounded border bg-muted object-cover align-middle" data-testid={`ann-thumb-${a.id}`} />,
               a.title,
             ],
           },

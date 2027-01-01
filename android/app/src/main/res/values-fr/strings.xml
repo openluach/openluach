@@ -60,4 +60,11 @@
     <string name="updates_installing">Téléchargement et installation…</string>
     <string name="update_failed">La mise à jour n’a pas pu s’installer. La version actuelle marche toujours.</string>
     <string name="updates_no_page">Cette box n’a pas de page pour cette autorisation. Les nouvelles versions s’installent à la main depuis openluach.com.</string>
+    <string name="remote">Accès par internet</string>
+    <string name="remote_offer">Modifier le tableau depuis votre téléphone, de n’importe où, quand cette télé est connectée à internet.\n\nTout est chiffré entre le téléphone et cette télé. Chaque téléphone s’ajoute une seule fois, ici, devant la télé. Vous pouvez arrêter à tout moment.</string>
+    <string name="remote_turn_on">Activer</string>
+    <string name="remote_turn_off">Arrêter</string>
+    <string name="remote_scan">Lisez ce QR code avec l’appareil photo du téléphone.\nÀ faire une seule fois par téléphone.</string>
+    <string name="remote_connected">Connectée à openluach.com</string>
+    <string name="remote_connecting">Connexion à openluach.com… Vérifiez que cette télé est connectée à internet.</string>
 </resources>

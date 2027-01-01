@@ -298,7 +298,8 @@
     "last_seen": "Last seen {{date}}",
     "revoke": "Remove",
     "confirm": "Remove “{{label}}”? It will need a new code to connect again.",
-    "confirm_current": "Remove this device? You will be signed out right away."
+    "confirm_current": "Remove this device? You will be signed out right away.",
+    "remote": "over the internet"
   },
   "hebrew_date": {
     "day": "Day",
@@ -900,5 +901,22 @@
     "tonight_omer": "Tonight, day {{n}} of the Omer: from {{from}} to {{to}}.",
     "tonight_chanukah": "Tonight, Chanukah candle {{n}}: from {{from}} to {{to}}.",
     "off": "This screen is not shown."
+  },
+  "remote": {
+    "unreachable": "The TV is not answering. Check that it is on, connected to the internet, and that internet access is turned on there. Retrying…",
+    "step_menu": "Choose “Internet access”.",
+    "step_scan": "Scan the QR code with this phone's camera.",
+    "step_once": "You only do this once per phone.",
+    "no_preview": "The screen preview is only available on the synagogue Wi-Fi. Your changes still apply on the TV right away.",
+    "no_backup": "Backups contain names and images, so they are only made on the synagogue Wi-Fi, with “Manage from your phone” on the TV.",
+    "errors": {
+      "starting": "The board is not open on the TV. Open OpenLuach, then try again.",
+      "network": "No answer. Check this phone's internet connection.",
+      "offline": "The TV cannot be reached. Check that it is on and connected to the internet.",
+      "timeout": "The TV did not answer in time. Try again.",
+      "old_link": "This QR code has expired or was already used. Show a new one on the TV.",
+      "relay_busy": "The service is very busy. Try again in a moment.",
+      "too_large": "This is too large for internet access."
+    }
   }
 }

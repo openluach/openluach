@@ -1,6 +1,7 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import "@/lib/i18n";
+import { REMOTE } from "@/lib/remote";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { SiteProvider } from "@/lib/site";
 import { ClockProvider } from "@/lib/clock";
@@ -68,13 +69,16 @@ function Pages() {
   );
 }
 
+// Sur openluach.com, les pages n'existent pas une par une : l'adresse de la page reste après « # ».
+const Router = REMOTE ? HashRouter : BrowserRouter;
+
 function Entry() {
   const { t } = useTranslation();
   const { loading, unreachable } = useAuth();
   if (loading) {
     return (
       <div className="p-8" role="status" data-testid={unreachable ? "server-unreachable" : "app-loading"}>
-        {unreachable ? t("app.unreachable") : t("app.loading")}
+        {unreachable ? t(REMOTE ? "remote.unreachable" : "app.unreachable") : t("app.loading")}
       </div>
     );
   }
@@ -88,10 +92,10 @@ function Entry() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <Router>
       <AuthProvider>
         <Entry />
       </AuthProvider>
-    </BrowserRouter>
+    </Router>
   );
 }

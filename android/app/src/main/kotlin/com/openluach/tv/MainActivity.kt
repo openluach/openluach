@@ -114,6 +114,7 @@ class MainActivity : Activity() {
     }
 
     private fun startServer() {
+        val box = Box.of(this)
         val files = Assets { path ->
             try {
                 assets.open(path)
@@ -121,8 +122,8 @@ class MainActivity : Activity() {
                 null
             }
         }
-        val board = BoardServer(site = store::site, assets = files, content = content::content, clock = time::now, media = Box.of(this).media)
-        val remote = AdminServer(board, store, content, sessions, pairing, files, clock = time, backup = Box.of(this).backup)
+        val board = BoardServer(site = store::site, assets = files, content = content::content, clock = time::now, media = box.media)
+        val remote = AdminServer(board, store, content, sessions, pairing, files, clock = time, backup = box.backup)
         server = board
         admin = remote
         SERVERS.execute {
@@ -146,6 +147,7 @@ class MainActivity : Activity() {
             }
             // Sans administration (ports occupés), le tableau fonctionne quand même.
             adminPort = runCatching { runBlocking { remote.start() } }.getOrNull()
+            box.remote.target = remote::remote
         }
     }
 
@@ -234,6 +236,7 @@ class MainActivity : Activity() {
         showing(false)
         // Un code qu'on ne voit plus ne doit plus servir.
         adminDialog?.close()
+        dialog?.closeRemote()
         web?.onPause()
         super.onPause()
     }
